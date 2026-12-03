@@ -68,9 +68,10 @@ docs/AI_COMMENT_TESTING.md
 .omc/
 .mcp.json
 
-# AI-DLC local/session state
-aidlc-docs/aidlc-state.md
-aidlc-docs/audit.md
+# AI-DLC tool files (local only)
+.aidlc-rule-details/
+aidlc-docs/
+aws-aidlc-rules/
 
 # Decision records (local only)
 docs/decisions/
@@ -79,3 +80,6 @@ docs/decisions/
 searchTest.md
 docs/0526.md
 src/test/java/com/therapyCommunity_Vol1/backend/post/service/search/SearchBenchmarkTest.java
+
+# AI 작업 프롬프트
+prompts/
