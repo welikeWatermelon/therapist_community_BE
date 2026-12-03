@@ -68,9 +68,10 @@ docs/AI_COMMENT_TESTING.md
 .omc/
 .mcp.json
 
-# AI-DLC local/session state
-aidlc-docs/aidlc-state.md
-aidlc-docs/audit.md
+# AI-DLC tool files (local only)
+.aidlc-rule-details/
+aidlc-docs/
+aws-aidlc-rules/
 
 # Decision records (local only)
 docs/decisions/
