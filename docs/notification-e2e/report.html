@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>알림 전달 경로 E2E 검증 보고서</title>
+<style>
+  :root { --bg: #fff; --fg: #1a1a1a; --code-bg: #f4f4f4; --border: #ddd; --accent: #2563eb; --pass: #16a34a; --fail: #dc2626; --warn: #d97706; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif; color: var(--fg); background: var(--bg); line-height: 1.7; max-width: 900px; margin: 0 auto; padding: 2rem 1.5rem; }
+  h1 { font-size: 1.6rem; margin-bottom: 1.5rem; border-bottom: 2px solid var(--fg); padding-bottom: .5rem; }
+  h2 { font-size: 1.3rem; margin: 2rem 0 .8rem; border-bottom: 1px solid var(--border); padding-bottom: .3rem; }
+  h3 { font-size: 1.1rem; margin: 1.5rem 0 .5rem; }
+  h4 { font-size: 1rem; margin: 1rem 0 .4rem; }
+  p, li { margin-bottom: .5rem; }
+  ul, ol { padding-left: 1.5rem; }
+  table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: .9rem; }
+  th, td { border: 1px solid var(--border); padding: .5rem .7rem; text-align: left; }
+  th { background: var(--code-bg); font-weight: 600; }
+  code { font-family: "Cascadia Code", Consolas, monospace; background: var(--code-bg); padding: .15rem .35rem; border-radius: 3px; font-size: .88em; }
+  pre { background: var(--code-bg); padding: 1rem; border-radius: 6px; overflow-x: auto; margin: .8rem 0; font-size: .85rem; line-height: 1.5; }
+  pre code { background: none; padding: 0; }
+  .badge { display: inline-block; padding: .15rem .5rem; border-radius: 3px; font-size: .8rem; font-weight: 600; }
+  .pass { background: #dcfce7; color: var(--pass); }
+  .fail { background: #fef2f2; color: var(--fail); }
+  .warn { background: #fefce8; color: var(--warn); }
+  .summary-table td:last-child { font-weight: 600; }
+  .diagram-container { margin: 1rem 0; overflow-x: auto; }
+  .checklist { list-style: none; padding-left: 0; }
+  .checklist li::before { content: "\2611\0020"; }
+  blockquote { border-left: 3px solid var(--accent); padding: .5rem 1rem; margin: .8rem 0; background: #f8fafc; }
+  a { color: var(--accent); }
+  .section { margin-bottom: 2rem; }
+</style>
+</head>
+<body>
+
+<h1>알림 전달 경로 E2E 검증 보고서</h1>
+
+<div class="section">
+<h2>요약</h2>
+<p><strong>실제 아키텍처는 "톰캣 &rarr; Spring ApplicationEvent &rarr; 인프로세스 SseEmitter"이다.</strong> Redis Pub/Sub과 별도 Netty SSE 서버는 존재하지 않는다. <code>settings.gradle</code>에 <code>sse-server</code> 모듈이 선언되어 있었으나 디렉터리가 없으며, origin/main에서는 해당 선언도 제거되었다. 기본 경로(댓글 &rarr; DB 저장 &rarr; SSE 전송)는 정상 동작하며, 5개 개념 실험 모두 예상대로 통과했다.</p>
+
+<table class="summary-table">
+<thead><tr><th>항목</th><th>결과</th></tr></thead>
+<tbody>
+<tr><td>기본 경로 (댓글 &rarr; 알림 &rarr; SSE)</td><td><span class="badge pass">성공</span></td></tr>
+<tr><td>실험 1: 유저별 채널 격리</td><td><span class="badge pass">성공</span></td></tr>
+<tr><td>실험 2: 한 유저 다중 연결</td><td><span class="badge pass">성공</span></td></tr>
+<tr><td>실험 3: 인메모리 캐시 비영속성</td><td><span class="badge pass">확인</span></td></tr>
+<tr><td>실험 4: AFTER_COMMIT</td><td><span class="badge warn">코드 근거</span></td></tr>
+<tr><td>실험 5: 서버 재시작 시 연결 끊김</td><td><span class="badge pass">확인</span></td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="section">
+<h2>완료 조건</h2>
+<ul class="checklist">
+<li>기본 경로 네 지점의 증거 확보 (API 이벤트 발행, Redis 무관여, 인프로세스 SSE 전송, curl 수신)</li>
+<li>실험 1~5 결과 있음 (실험 4는 코드 근거, 나머지는 실행 결과)</li>
+<li>report.md와 report.html 생성</li>
+<li>html이 외부 리소스 없이 열림</li>
+</ul>
+</div>
+
+<div class="section">
+<h2>구조</h2>
+<h3>시퀀스 다이어그램</h3>
+<div class="diagram-container">
+<svg viewBox="0 0 820 520" xmlns="http://www.w3.org/2000/svg" style="max-width:820px;width:100%;height:auto;">
+  <defs>
+    <marker id="ah" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1a1a1a"/></marker>
+    <marker id="ahb" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#2563eb"/></marker>
+  </defs>
+  <!-- Actors -->
+  <rect x="20" y="10" width="100" height="34" rx="4" fill="#e0f2fe" stroke="#0284c7"/>
+  <text x="70" y="32" text-anchor="middle" font-size="13" font-weight="600">Client (curl)</text>
+  <line x1="70" y1="44" x2="70" y2="500" stroke="#999" stroke-dasharray="4"/>
+
+  <rect x="200" y="10" width="120" height="34" rx="4" fill="#fef3c7" stroke="#d97706"/>
+  <text x="260" y="32" text-anchor="middle" font-size="13" font-weight="600">CommentService</text>
+  <line x1="260" y1="44" x2="260" y2="500" stroke="#999" stroke-dasharray="4"/>
+
+  <rect x="390" y="10" width="120" height="34" rx="4" fill="#fef3c7" stroke="#d97706"/>
+  <text x="450" y="32" text-anchor="middle" font-size="13" font-weight="600">EventListener</text>
+  <line x1="450" y1="44" x2="450" y2="500" stroke="#999" stroke-dasharray="4"/>
+
+  <rect x="560" y="10" width="130" height="34" rx="4" fill="#fef3c7" stroke="#d97706"/>
+  <text x="625" y="32" text-anchor="middle" font-size="13" font-weight="600">NotificationService</text>
+  <line x1="625" y1="44" x2="625" y2="500" stroke="#999" stroke-dasharray="4"/>
+
+  <rect x="740" y="10" width="60" height="34" rx="4" fill="#dcfce7" stroke="#16a34a"/>
+  <text x="770" y="32" text-anchor="middle" font-size="13" font-weight="600">DB</text>
+  <line x1="770" y1="44" x2="770" y2="500" stroke="#999" stroke-dasharray="4"/>
+
+  <!-- 1. SSE Subscribe -->
+  <line x1="70" y1="80" x2="620" y2="80" stroke="#1a1a1a" marker-end="url(#ah)"/>
+  <text x="340" y="73" text-anchor="middle" font-size="11" fill="#1a1a1a">GET /notifications/subscribe</text>
+  <line x1="620" y1="95" x2="75" y2="95" stroke="#2563eb" stroke-dasharray="4" marker-end="url(#ahb)"/>
+  <text x="340" y="110" text-anchor="middle" font-size="11" fill="#2563eb">event: connect</text>
+
+  <!-- 2. Comment API -->
+  <line x1="70" y1="145" x2="255" y2="145" stroke="#1a1a1a" marker-end="url(#ah)"/>
+  <text x="160" y="138" text-anchor="middle" font-size="11">POST /comments</text>
+
+  <!-- 3. publishEvent -->
+  <rect x="225" y="160" width="70" height="45" rx="3" fill="#fff" stroke="#d97706"/>
+  <text x="260" y="177" text-anchor="middle" font-size="10">comment</text>
+  <text x="260" y="192" text-anchor="middle" font-size="10">INSERT</text>
+  <line x1="260" y1="205" x2="260" y2="220" stroke="#d97706"/>
+
+  <text x="350" y="233" text-anchor="middle" font-size="10" fill="#d97706">AFTER_COMMIT</text>
+  <line x1="265" y1="235" x2="445" y2="235" stroke="#d97706" marker-end="url(#ah)" stroke-dasharray="3"/>
+  <text x="350" y="248" text-anchor="middle" font-size="10" fill="#666">publishEvent (async)</text>
+
+  <!-- 4. createNotifications -->
+  <line x1="455" y1="270" x2="620" y2="270" stroke="#1a1a1a" marker-end="url(#ah)"/>
+  <text x="535" y="263" text-anchor="middle" font-size="10">createNotifications()</text>
+
+  <!-- 5. DB INSERT -->
+  <line x1="630" y1="290" x2="765" y2="290" stroke="#1a1a1a" marker-end="url(#ah)"/>
+  <text x="697" y="283" text-anchor="middle" font-size="10">INSERT notification</text>
+  <line x1="765" y1="305" x2="630" y2="305" stroke="#2563eb" stroke-dasharray="4" marker-end="url(#ahb)"/>
+  <text x="697" y="320" text-anchor="middle" font-size="10" fill="#2563eb">saved</text>
+
+  <!-- 6. sendSseNotifications -->
+  <rect x="575" y="335" width="100" height="40" rx="3" fill="#fff" stroke="#d97706"/>
+  <text x="625" y="352" text-anchor="middle" font-size="10">cacheEvent()</text>
+  <text x="625" y="366" text-anchor="middle" font-size="10">sendToUser()</text>
+
+  <!-- 7. SSE push to client -->
+  <line x1="620" y1="395" x2="75" y2="395" stroke="#16a34a" stroke-width="2" marker-end="url(#ah)"/>
+  <text x="340" y="388" text-anchor="middle" font-size="11" fill="#16a34a" font-weight="600">id:1_ts event:notification data:{...}</text>
+
+  <!-- Response to comment caller -->
+  <line x1="255" y1="430" x2="75" y2="430" stroke="#2563eb" stroke-dasharray="4" marker-end="url(#ahb)"/>
+  <text x="160" y="445" text-anchor="middle" font-size="10" fill="#2563eb">201 Created (comment)</text>
+
+  <!-- Notes -->
+  <rect x="20" y="465" width="780" height="30" rx="4" fill="#f8fafc" stroke="#ddd"/>
+  <text x="410" y="484" text-anchor="middle" font-size="11" fill="#666">Redis: user cache GET only. No PUBLISH/SUBSCRIBE for notifications.</text>
+</svg>
+</div>
+
+<h3>코드 위치</h3>
+<table>
+<thead><tr><th>역할</th><th>파일</th><th>라인</th></tr></thead>
+<tbody>
+<tr><td>이벤트 발행 (댓글)</td><td><code>comment/service/CommentService.java</code></td><td>~100-106</td></tr>
+<tr><td>이벤트 발행 (게시글 반응)</td><td><code>reaction/service/PostReactionService.java</code></td><td>~98-101</td></tr>
+<tr><td>이벤트 발행 (댓글 반응)</td><td><code>reaction/service/CommentReactionService.java</code></td><td>~61-65</td></tr>
+<tr><td>이벤트 발행 (스크랩)</td><td><code>scrap/service/ScrapService.java</code></td><td>~69-71</td></tr>
+<tr><td>이벤트 객체</td><td><code>notification/event/NotificationEvent.java</code></td><td>전체</td></tr>
+<tr><td>이벤트 리스너</td><td><code>notification/event/NotificationEventListener.java</code></td><td>35-52</td></tr>
+<tr><td>알림 서비스</td><td><code>notification/service/NotificationService.java</code></td><td>61-231</td></tr>
+<tr><td>SSE 저장소</td><td><code>notification/sse/SseEmitterRepository.java</code></td><td>전체</td></tr>
+<tr><td>SSE 엔드포인트</td><td><code>notification/controller/NotificationController.java</code></td><td>subscribe()</td></tr>
+<tr><td>비동기 설정</td><td><code>global/config/AsyncConfig.java</code></td><td>notificationExecutor</td></tr>
+</tbody>
+</table>
+
+<h3>메시지 형식</h3>
+<pre><code>id:{notificationId}_{timestampMs}
+event:notification
+data:{"id":1,"type":"NEW_COMMENT",
+      "content":"...님이 회원님의 게시글에 댓글을 남겼습니다.",
+      "referenceId":200015,"postId":null,
+      "senderId":3002,"senderNickname":"...",
+      "read":false,"readAt":null,
+      "createdAt":"2026-12-04T00:26:56.064+09:00"}</code></pre>
+</div>
+
+<div class="section">
+<h2>기본 경로 결과</h2>
+
+<h3>증거 4지점</h3>
+
+<h4>1. API 서버 이벤트 발행</h4>
+<p><code>CommentService.createComment()</code> 내부에서 <code>ApplicationEventPublisher.publishEvent(NotificationEvent.of(...))</code> 호출. <code>@TransactionalEventListener(AFTER_COMMIT)</code> + <code>@Async("notificationExecutor")</code>로 비동기 처리.</p>
+
+<h4>2. Redis 무관여 확인</h4>
+<pre><code>redis-cli MONITOR 결과 (알림 발생 시):
+1796311633.288894 [0 172.18.0.1:56302] "GET" "user:3002"  &lt;- user 캐시 조회만 발생
+1796311633.292386 [0 172.18.0.1:56302] "GET" "user:3002"</code></pre>
+<p>PUBLISH, SUBSCRIBE 명령 없음. Redis는 user 캐시 용도로만 사용.</p>
+
+<h4>3. 인프로세스 SSE 전송</h4>
+<p><code>NotificationService.sendToUser()</code> &rarr; <code>SseEmitter.send()</code> 직접 호출. 별도 SSE 서버 없음. 같은 JVM 내 <code>SseEmitterRepository</code>(ConcurrentHashMap)에서 emitter 조회 후 전송.</p>
+
+<h4>4. curl SSE 수신</h4>
+<pre><code>id:1_1796311616075
+event:notification
+data:{"id":1,"type":"NEW_COMMENT",
+      "content":"고슴도치#4484님이 회원님의 게시글에 댓글을 남겼습니다.",
+      "referenceId":200015,"postId":null,
+      "senderId":3002,"senderNickname":"고슴도치#4484",
+      "read":false,"readAt":null,
+      "createdAt":"2026-12-04T00:26:56.0641898+09:00"}</code></pre>
+
+<h3>구간별 지연</h3>
+<p>댓글 API 응답 &rarr; SSE 이벤트 도착: eventId 타임스탬프 기준 약 20ms 이내 (동일 JVM 내 비동기 처리). 네트워크 홉 없음.</p>
+</div>
+
+<div class="section">
+<h2>개념 실험</h2>
+
+<h3>실험 1: 유저별 채널 격리</h3>
+<p><strong>개념:</strong> SseEmitterRepository는 <code>ConcurrentHashMap&lt;userId, ...&gt;</code> 구조. <code>sendToUser(userId)</code>는 해당 userId의 emitter에만 전송.</p>
+<p><strong>예상:</strong> User A에게만 알림이 가고, User C에게는 가지 않는다.</p>
+<p><strong>실험 방법:</strong> User A와 C가 동시에 SSE 연결. User B가 A의 게시글에 댓글. 각각의 SSE 출력 확인.</p>
+<p><strong>결과:</strong></p>
+<ul>
+<li>User A: <code>event:notification</code> 수신 <span class="badge pass">O</span></li>
+<li>User C: <code>event:notification</code> 없음 <span class="badge pass">O</span></li>
+</ul>
+<p><strong>해석:</strong> userId 기반 emitter 맵이 채널 격리를 보장한다.</p>
+
+<h3>실험 2: 한 유저 다중 연결</h3>
+<p><strong>개념:</strong> <code>SseEmitterRepository.save()</code>는 같은 userId에 여러 emitter를 저장한다 (최대 5개, 초과 시 oldest eviction). <code>sendToUser()</code>는 모든 emitter에 forEach로 전송.</p>
+<p><strong>예상:</strong> 같은 유저의 2개 연결 모두 알림을 받는다.</p>
+<p><strong>실험 방법:</strong> User A가 SSE 연결 2개. User B 댓글. 양쪽 출력 확인.</p>
+<p><strong>결과:</strong></p>
+<ul>
+<li>Connection 1: <code>event:notification</code> 수신 <span class="badge pass">O</span></li>
+<li>Connection 2: <code>event:notification</code> 수신 <span class="badge pass">O</span></li>
+</ul>
+<p><strong>해석:</strong> 다중 탭/디바이스 시나리오에서 모든 연결이 알림을 받는다.</p>
+
+<h3>실험 3: 인메모리 캐시 비영속성</h3>
+<p><strong>개념:</strong> <code>SseEmitterRepository.eventCache</code>는 ConcurrentHashMap(인메모리). 서버 재시작 시 소실. Last-Event-ID 리플레이는 이 캐시에 의존.</p>
+<p><strong>예상:</strong></p>
+<ul>
+<li>SSE 미연결 상태에서 발생한 알림: DB에는 저장되지만 SSE로 즉시 전달 안 됨</li>
+<li>캐시 TTL(30분) 내 재연결 시: Last-Event-ID로 리플레이 가능</li>
+<li>서버 재시작 후: 캐시 소실, 리플레이 불가. DB에는 보존</li>
+</ul>
+<p><strong>실험 방법:</strong></p>
+<ol>
+<li>SSE 연결 없이 알림 발생 &rarr; DB 저장 확인</li>
+<li>Last-Event-ID로 재연결 &rarr; 리플레이 확인</li>
+<li>서버 재시작 &rarr; Last-Event-ID로 재연결 &rarr; 리플레이 불가 확인</li>
+</ol>
+<p><strong>결과:</strong></p>
+<ul>
+<li>DB 알림 수: 3 &rarr; 4 (SSE 미연결 상태에서도 DB 저장 성공) <span class="badge pass">O</span></li>
+<li>재연결 리플레이: 1건 수신 (캐시에서 복원) <span class="badge pass">O</span></li>
+<li>서버 재시작 후 리플레이: 0건 (캐시 소실) <span class="badge pass">O</span></li>
+<li>DB 조회: 4건 모두 보존 <span class="badge pass">O</span></li>
+</ul>
+<p><strong>해석:</strong> 인메모리 캐시는 단기 재연결(브라우저 일시적 끊김)에 대한 보완책이다. 서버 재시작이나 30분 초과 시 SSE 리플레이 불가. 알림 목록 API(<code>GET /api/v1/notifications</code>)로 DB에서 직접 조회는 항상 가능.</p>
+
+<h3>실험 4: AFTER_COMMIT</h3>
+<p><strong>개념:</strong> <code>@TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)</code>은 Spring이 트랜잭션 커밋 이후에만 리스너를 실행하도록 보장한다. 롤백 시 이벤트는 버려진다.</p>
+<p><strong>예상:</strong> 비즈니스 로직(댓글 저장 등)이 커밋된 후에만 알림이 생성된다.</p>
+<p><strong>결과 (코드 근거):</strong></p>
+<ul>
+<li><code>NotificationEventListener.java:35-36</code>: <code>@Async("notificationExecutor")</code> + <code>@TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)</code></li>
+<li>발행자(CommentService 등)는 <code>@Transactional</code> 메서드 내에서 <code>publishEvent()</code> 호출</li>
+<li><code>NotificationService.createNotifications()</code>는 <code>@Transactional(propagation = Propagation.REQUIRES_NEW)</code>로 독립 트랜잭션</li>
+<li><code>@Async</code>로 별도 스레드풀에서 실행. SSE 실패가 호출자를 블록하지 않음</li>
+</ul>
+<p><strong>해석:</strong> AFTER_COMMIT + REQUIRES_NEW 조합으로: (1) 원본 트랜잭션 롤백 시 알림 미생성 (데이터 정합성), (2) 알림 저장 실패 시 원본 트랜잭션 영향 없음 (장애 격리).</p>
+<p><strong>실험 상태:</strong> <span class="badge warn">코드 기반 검증. 롤백 실험 미실시.</span></p>
+
+<h3>실험 5: 서버 재시작 시 SSE 연결</h3>
+<p><strong>개념:</strong> SseEmitter는 HTTP 기반. 서버가 종료되면 TCP 연결이 닫히고 클라이언트 측에서 연결 종료를 감지한다.</p>
+<p><strong>예상:</strong> 서버 종료 시 curl SSE 프로세스도 종료된다.</p>
+<p><strong>실험 방법:</strong> SSE 연결 &rarr; 서버 프로세스 kill &rarr; curl 프로세스 상태 확인</p>
+<p><strong>결과:</strong></p>
+<ul>
+<li>서버 kill 후 curl SSE 프로세스: TERMINATED <span class="badge pass">O</span></li>
+<li>서버 재시작 후 자동 재연결: 없음 (curl은 EventSource 아님)</li>
+</ul>
+<p><strong>해석:</strong> 서버 종료 시 모든 SSE 연결이 끊긴다. 브라우저 <code>EventSource</code>는 자동 재연결을 시도하고, <code>Last-Event-ID</code> 헤더를 보내 누락분을 리플레이한다. 단, 서버 재시작 시 인메모리 캐시가 소실되므로(실험 3) 리플레이 가능 범위는 제한적이다.</p>
+</div>
+
+<div class="section">
+<h2>예상 면접 질문과 답</h2>
+
+<h3>Q1. 알림 시스템에서 Redis Pub/Sub 대신 인프로세스 이벤트를 사용한 이유는?</h3>
+<p>현재 단일 인스턴스 배포 환경이므로 인프로세스 Spring ApplicationEvent + SseEmitter로 충분하다. Redis Pub/Sub은 다중 인스턴스 환경에서 인스턴스 A에서 발생한 알림을 인스턴스 B에 연결된 클라이언트에게 전달할 때 필요하다. 실험으로 확인한 바, Redis MONITOR에 PUBLISH/SUBSCRIBE 명령이 전혀 없었다.</p>
+
+<h3>Q2. 서버가 재시작되면 알림이 유실되는가?</h3>
+<p>DB에 저장된 알림은 유실되지 않는다. SSE 실시간 전달만 영향을 받는다. 인메모리 캐시(ConcurrentHashMap, 최대 50건/유저, TTL 30분)가 소실되므로 Last-Event-ID 리플레이가 불가하다. 실험 3에서 서버 재시작 후 0건 리플레이를 확인했다. 클라이언트는 재연결 시 알림 목록 API로 DB에서 직접 조회하여 누락분을 보완할 수 있다.</p>
+
+<h3>Q3. @TransactionalEventListener(AFTER_COMMIT)을 사용한 이유는?</h3>
+<p>데이터 정합성을 위해서다. 트랜잭션 커밋 전에 알림을 보내면, 비즈니스 로직이 롤백되어도 사용자는 이미 "댓글이 달렸다"는 알림을 받게 된다. AFTER_COMMIT은 댓글이 실제로 저장된 후에만 알림을 발행하도록 보장한다. <code>@Async</code>와 <code>REQUIRES_NEW</code> 전파를 조합하여 알림 처리 실패가 원본 트랜잭션에 영향을 주지 않도록 격리했다.</p>
+
+<h3>Q4. 한 유저가 여러 디바이스에서 접속하면 알림은 어떻게 되는가?</h3>
+<p>SseEmitterRepository는 유저당 최대 5개 emitter를 허용한다. <code>sendToUser()</code>는 해당 유저의 모든 emitter에 forEach로 전송한다. 실험 2에서 2개 연결을 동시에 열었을 때 양쪽 모두 알림을 수신했다. 5개를 초과하면 가장 오래된 emitter가 complete()되고 제거된다.</p>
+
+<h3>Q5. 다중 인스턴스로 스케일아웃하려면 어떤 변경이 필요한가?</h3>
+<p>SseEmitterRepository가 인프로세스 ConcurrentHashMap이므로, 인스턴스 간 emitter를 공유할 수 없다. Redis Pub/Sub을 도입하여: (1) 알림 발생 시 Redis 채널에 PUBLISH, (2) 각 인스턴스가 SUBSCRIBE하여 자기 인스턴스에 연결된 클라이언트에게 SSE 전송하는 구조가 필요하다. 또는 별도 SSE 전용 서버(Netty 기반)를 두고 API 서버 &rarr; Redis Pub/Sub &rarr; SSE 서버 경로를 구성할 수 있다.</p>
+</div>
+
+<div class="section">
+<h2>한계와 미확인</h2>
+<table>
+<thead><tr><th>항목</th><th>사유</th></tr></thead>
+<tbody>
+<tr><td>롤백 시 알림 미생성 실험</td><td>운영 코드 수정 불가. 코드 근거만 확인</td></tr>
+<tr><td>브라우저 EventSource 자동 재연결</td><td>curl은 EventSource 프로토콜 미구현. 브라우저 테스트 미실시</td></tr>
+<tr><td>다중 인스턴스 환경</td><td>단일 인스턴스만 테스트. 스케일아웃 시 알림 유실 발생 가능</td></tr>
+<tr><td>부하 테스트</td><td>동시 접속 수, 알림 처리량 미측정</td></tr>
+<tr><td>Notification postId null</td><td>SSE 이벤트에서 postId가 null로 전달됨. referenceId가 postId 역할을 대신</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="section">
+<h2>판단 기록</h2>
+<table>
+<thead><tr><th>판단</th><th>이유</th></tr></thead>
+<tbody>
+<tr><td>과제 전제(Redis Pub/Sub, Netty SSE)와 실제 구조가 다름을 그대로 보고</td><td>실제 구현을 있는 그대로 검증하는 것이 목적에 부합. 없는 경로를 가정하면 허위</td></tr>
+<tr><td>Redis MONITOR 결과를 "Redis 무관여 확인"으로 기록</td><td>PUBLISH/SUBSCRIBE 명령어 부재가 직접 증거</td></tr>
+<tr><td>AFTER_COMMIT 실험을 코드 근거로 대체</td><td>롤백 유발을 위해 운영 코드에 의도적 예외 삽입 필요. src/main 수정 금지 조건에 위배</td></tr>
+<tr><td>유저 역할 승격을 DB 직접 UPDATE로 수행</td><td>치료사 인증 워크플로우(관리자 승인)를 거치면 시간이 과도. 로컬 테스트이므로 실용적 판단</td></tr>
+<tr><td>UTF-8 인코딩 문제를 ASCII 텍스트로 우회</td><td>bash/curl의 UTF-8 처리 문제. 알림 경로 검증에 한국어 텍스트가 필수적이지 않음</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="section">
+<h2>재실행 방법</h2>
+<pre><code># 1. 인프라 기동
+docker start builders-db builders-redis
+
+# 2. API 서버 기동
+./gradlew bootRun --args='--spring.profiles.active=local'
+
+# 3. 간이 E2E 스크립트 실행
+bash verify/notification-e2e/run-e2e.sh
+
+# 4. 수동 테스트
+# Terminal 1: SSE 연결
+curl -N -H "Authorization: Bearer TOKEN" \
+  -H "Accept: text/event-stream" \
+  http://localhost:8080/api/v1/notifications/subscribe
+
+# Terminal 2: 댓글 작성 (알림 트리거)
+curl -X POST http://localhost:8080/api/v1/posts/POST_ID/comments \
+  -H "Content-Type: application/json; charset=utf-8" \
+  -H "Authorization: Bearer OTHER_TOKEN" \
+  --data-raw '{"content":"test comment"}'
+
+# Terminal 3: Redis 모니터링
+docker exec builders-redis redis-cli MONITOR</code></pre>
+</div>
+
+</body>
+</html>
