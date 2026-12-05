@@ -70,8 +70,6 @@ docs/AI_COMMENT_TESTING.md
 
 # AI-DLC tool files (local only)
 .aidlc-rule-details/
-aidlc-docs/
-aws-aidlc-rules/
 
 # Decision records (local only)
 docs/decisions/
@@ -95,9 +93,6 @@ claude_workflow.*
 # 개인 학습 노트 (로컬 전용)
 docs/personal/
 
-# 로컬 전용 디렉토리
+# 로컬 전용 통합 디렉토리
+.local/
 .secrets/
-Claude outputs/
-sse-server/
-tools/
-Dockerfile.bench
