@@ -21,6 +21,10 @@ jwt:
   access-ttl-sec: 1800
   refresh-ttl-sec: 1209600
 
+notification:
+  redis-pubsub:
+    enabled: false
+
 app:
   search:
     strategy: gin

@@ -5,6 +5,7 @@ import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataAccessException;
+import org.springframework.lang.Nullable;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionPhase;
@@ -17,11 +18,18 @@ import java.util.List;
 public class NotificationEventListener {
 
     private final NotificationService notificationService;
+    @Nullable
+    private final RedisNotificationPublisher redisPublisher;
     private final Counter dbFailureCounter;
     private final Counter unknownFailureCounter;
 
-    public NotificationEventListener(NotificationService notificationService, MeterRegistry meterRegistry) {
+    public NotificationEventListener(
+            NotificationService notificationService,
+            @Nullable RedisNotificationPublisher redisPublisher,
+            MeterRegistry meterRegistry
+    ) {
         this.notificationService = notificationService;
+        this.redisPublisher = redisPublisher;
         this.dbFailureCounter = Counter.builder("notification.failure")
                 .tag("cause", "db")
                 .description("알림 DB 저장 실패 횟수")
@@ -37,7 +45,18 @@ public class NotificationEventListener {
     public void handleNotificationEvent(NotificationEvent event) {
         try {
             List<NotificationService.SsePayload> payloads = notificationService.createNotifications(event);
-            notificationService.sendSseNotifications(payloads);
+            if (payloads.isEmpty()) return;
+
+            if (redisPublisher != null) {
+                try {
+                    redisPublisher.publish(payloads);
+                } catch (Exception e) {
+                    log.warn("Redis Pub/Sub 발행 실패, 로컬 SSE 폴백: {}", e.getMessage());
+                    notificationService.sendSseNotifications(payloads);
+                }
+            } else {
+                notificationService.sendSseNotifications(payloads);
+            }
         } catch (DataAccessException e) {
             dbFailureCounter.increment();
             log.error("알림 DB 저장 실패: type={}, senderId={}, receiverIds={}, referenceId={}",
