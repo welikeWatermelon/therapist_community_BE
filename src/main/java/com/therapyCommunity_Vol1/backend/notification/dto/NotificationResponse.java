@@ -4,10 +4,12 @@ import com.therapyCommunity_Vol1.backend.notification.domain.Notification;
 import com.therapyCommunity_Vol1.backend.notification.domain.NotificationType;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
 
 @Getter
+@NoArgsConstructor
 @AllArgsConstructor
 public class NotificationResponse {
 

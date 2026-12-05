@@ -13,7 +13,8 @@ class NotificationEventListenerTest {
 
     private final SimpleMeterRegistry meterRegistry = new SimpleMeterRegistry();
     private final NotificationService notificationService = mock(NotificationService.class);
-    private final NotificationEventListener listener = new NotificationEventListener(notificationService, meterRegistry);
+    private final RedisNotificationPublisher redisPublisher = mock(RedisNotificationPublisher.class);
+    private final NotificationEventListener listener = new NotificationEventListener(notificationService, redisPublisher, meterRegistry);
 
     @Test
     void createNotifications_예외_발생시_전파되지_않고_에러_로그만_남긴다() {

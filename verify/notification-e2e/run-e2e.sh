@@ -1,10 +1,13 @@
 #!/bin/bash
 # Notification E2E Verification Script
-# Prerequisites: PostgreSQL(55432), Redis(6379), API server(8080) running
-# Usage: bash verify/notification-e2e/run-e2e.sh
+# Prerequisites: PostgreSQL, Redis, API server running
+# Usage: bash verify/notification-e2e/run-e2e.sh [BASE_URL]
+# Examples:
+#   bash verify/notification-e2e/run-e2e.sh                          # localhost
+#   bash verify/notification-e2e/run-e2e.sh https://api.example.com  # 운영
 
 set -e
-BASE=http://localhost:8080
+BASE=${1:-http://localhost:8080}
 
 signup() {
   curl -s -X POST $BASE/api/v1/auth/signup \
