@@ -83,3 +83,21 @@ src/test/java/com/therapyCommunity_Vol1/backend/post/service/search/SearchBenchm
 
 # AI 작업 프롬프트
 prompts/
+
+# 벤치마크 실험 데이터 (로컬 전용)
+benchmark/
+
+# 개인 파일
+*.pdf
+*.pptx
+claude_workflow.*
+
+# 개인 학습 노트 (로컬 전용)
+docs/personal/
+
+# 로컬 전용 디렉토리
+.secrets/
+Claude outputs/
+sse-server/
+tools/
+Dockerfile.bench
