@@ -1,0 +1,4 @@
+CONTAINER ID   NAME               CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O         PIDS
+3a55007bee2b   builders-backend   2.25%     1.123GiB / 1.861GiB   60.35%    27.9MB / 26.9MB   29.7MB / 356kB    235
+f23bce652737   builders-redis     0.46%     7.992MiB / 1.861GiB   0.42%     22.2MB / 23.4MB   2.06GB / 1.66MB   6
+8904d90d2a2c   builders-db        0.01%     48.66MiB / 1.861GiB   2.55%     6.17MB / 6.67MB   3.76GB / 92.7MB   16

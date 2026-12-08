@@ -1,0 +1,303 @@
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+
+     execution: local
+        script: sse-k6.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 2000 max VUs, 1m30s max duration (incl. graceful stop):
+              * sse: Up to 2000 looping VUs for 1m30s over 2 stages (gracefulRampDown: 0s)
+
+
+running (0m00.3s), 0019/2000 VUs, 0 complete and 0 interrupted iterations
+sse    [   0% ] 0019/2000 VUs  0m00.3s/1m30.0s
+
+running (0m01.3s), 0086/2000 VUs, 0 complete and 0 interrupted iterations
+sse    [   1% ] 0086/2000 VUs  0m01.3s/1m30.0s
+
+running (0m02.3s), 0152/2000 VUs, 0 complete and 0 interrupted iterations
+sse    [   3% ] 0152/2000 VUs  0m02.3s/1m30.0s
+
+running (0m03.3s), 0219/2000 VUs, 0 complete and 0 interrupted iterations
+sse    [   4% ] 0219/2000 VUs  0m03.3s/1m30.0s
+
+running (0m04.3s), 0286/2000 VUs, 0 complete and 0 interrupted iterations
+sse    [   5% ] 0286/2000 VUs  0m04.3s/1m30.0s
+
+running (0m05.3s), 0352/2000 VUs, 0 complete and 0 interrupted iterations
+sse    [   6% ] 0352/2000 VUs  0m05.3s/1m30.0s
+
+running (0m06.3s), 0419/2000 VUs, 0 complete and 0 interrupted iterations
+sse    [   7% ] 0419/2000 VUs  0m06.3s/1m30.0s
+
+running (0m07.3s), 0486/2000 VUs, 0 complete and 0 interrupted iterations
+sse    [   8% ] 0486/2000 VUs  0m07.3s/1m30.0s
+
+running (0m08.3s), 0552/2000 VUs, 0 complete and 0 interrupted iterations
+sse    [   9% ] 0552/2000 VUs  0m08.3s/1m30.0s
+
+running (0m09.3s), 0619/2000 VUs, 0 complete and 0 interrupted iterations
+sse    [  10% ] 0619/2000 VUs  0m09.3s/1m30.0s
+
+running (0m10.3s), 0686/2000 VUs, 0 complete and 0 interrupted iterations
+sse    [  11% ] 0686/2000 VUs  0m10.3s/1m30.0s
+
+running (0m11.3s), 0752/2000 VUs, 0 complete and 0 interrupted iterations
+sse    [  13% ] 0752/2000 VUs  0m11.3s/1m30.0s
+
+running (0m12.3s), 0819/2000 VUs, 0 complete and 0 interrupted iterations
+sse    [  14% ] 0819/2000 VUs  0m12.3s/1m30.0s
+
+running (0m13.3s), 0886/2000 VUs, 0 complete and 0 interrupted iterations
+sse    [  15% ] 0886/2000 VUs  0m13.3s/1m30.0s
+
+running (0m14.3s), 0952/2000 VUs, 0 complete and 0 interrupted iterations
+sse    [  16% ] 0952/2000 VUs  0m14.3s/1m30.0s
+
+running (0m15.3s), 1019/2000 VUs, 0 complete and 0 interrupted iterations
+sse    [  17% ] 1019/2000 VUs  0m15.3s/1m30.0s
+
+running (0m16.3s), 1086/2000 VUs, 0 complete and 0 interrupted iterations
+sse    [  18% ] 1086/2000 VUs  0m16.3s/1m30.0s
+
+running (0m17.3s), 1152/2000 VUs, 0 complete and 0 interrupted iterations
+sse    [  19% ] 1152/2000 VUs  0m17.3s/1m30.0s
+
+running (0m18.3s), 1219/2000 VUs, 0 complete and 0 interrupted iterations
+sse    [  20% ] 1219/2000 VUs  0m18.3s/1m30.0s
+
+running (0m19.3s), 1286/2000 VUs, 0 complete and 0 interrupted iterations
+sse    [  21% ] 1286/2000 VUs  0m19.3s/1m30.0s
+
+running (0m20.3s), 1352/2000 VUs, 0 complete and 0 interrupted iterations
+sse    [  23% ] 1352/2000 VUs  0m20.3s/1m30.0s
+
+running (0m21.3s), 1419/2000 VUs, 0 complete and 0 interrupted iterations
+sse    [  24% ] 1419/2000 VUs  0m21.3s/1m30.0s
+
+running (0m22.3s), 1486/2000 VUs, 0 complete and 0 interrupted iterations
+sse    [  25% ] 1486/2000 VUs  0m22.3s/1m30.0s
+
+running (0m23.3s), 1552/2000 VUs, 0 complete and 0 interrupted iterations
+sse    [  26% ] 1552/2000 VUs  0m23.3s/1m30.0s
+
+running (0m24.3s), 1619/2000 VUs, 0 complete and 0 interrupted iterations
+sse    [  27% ] 1619/2000 VUs  0m24.3s/1m30.0s
+
+running (0m25.3s), 1686/2000 VUs, 0 complete and 0 interrupted iterations
+sse    [  28% ] 1686/2000 VUs  0m25.3s/1m30.0s
+
+running (0m26.3s), 1752/2000 VUs, 0 complete and 0 interrupted iterations
+sse    [  29% ] 1752/2000 VUs  0m26.3s/1m30.0s
+
+running (0m27.3s), 1819/2000 VUs, 0 complete and 0 interrupted iterations
+sse    [  30% ] 1819/2000 VUs  0m27.3s/1m30.0s
+
+running (0m28.3s), 1886/2000 VUs, 0 complete and 0 interrupted iterations
+sse    [  31% ] 1886/2000 VUs  0m28.3s/1m30.0s
+
+running (0m29.3s), 1952/2000 VUs, 0 complete and 0 interrupted iterations
+sse    [  33% ] 1952/2000 VUs  0m29.3s/1m30.0s
+
+running (0m30.3s), 2000/2000 VUs, 0 complete and 0 interrupted iterations
+sse    [  34% ] 2000/2000 VUs  0m30.3s/1m30.0s
+
+running (0m31.3s), 2000/2000 VUs, 0 complete and 0 interrupted iterations
+sse    [  35% ] 2000/2000 VUs  0m31.3s/1m30.0s
+
+running (0m32.3s), 2000/2000 VUs, 0 complete and 0 interrupted iterations
+sse    [  36% ] 2000/2000 VUs  0m32.3s/1m30.0s
+
+running (0m33.3s), 2000/2000 VUs, 0 complete and 0 interrupted iterations
+sse    [  37% ] 2000/2000 VUs  0m33.3s/1m30.0s
+
+running (0m34.3s), 2000/2000 VUs, 0 complete and 0 interrupted iterations
+sse    [  38% ] 2000/2000 VUs  0m34.3s/1m30.0s
+
+running (0m35.3s), 2000/2000 VUs, 0 complete and 0 interrupted iterations
+sse    [  39% ] 2000/2000 VUs  0m35.3s/1m30.0s
+
+running (0m36.3s), 2000/2000 VUs, 0 complete and 0 interrupted iterations
+sse    [  40% ] 2000/2000 VUs  0m36.3s/1m30.0s
+
+running (0m37.3s), 2000/2000 VUs, 0 complete and 0 interrupted iterations
+sse    [  41% ] 2000/2000 VUs  0m37.3s/1m30.0s
+
+running (0m38.3s), 2000/2000 VUs, 0 complete and 0 interrupted iterations
+sse    [  43% ] 2000/2000 VUs  0m38.3s/1m30.0s
+
+running (0m39.3s), 2000/2000 VUs, 0 complete and 0 interrupted iterations
+sse    [  44% ] 2000/2000 VUs  0m39.3s/1m30.0s
+
+running (0m40.3s), 2000/2000 VUs, 0 complete and 0 interrupted iterations
+sse    [  45% ] 2000/2000 VUs  0m40.3s/1m30.0s
+
+running (0m41.3s), 2000/2000 VUs, 0 complete and 0 interrupted iterations
+sse    [  46% ] 2000/2000 VUs  0m41.3s/1m30.0s
+
+running (0m42.3s), 2000/2000 VUs, 0 complete and 0 interrupted iterations
+sse    [  47% ] 2000/2000 VUs  0m42.3s/1m30.0s
+
+running (0m43.3s), 2000/2000 VUs, 0 complete and 0 interrupted iterations
+sse    [  48% ] 2000/2000 VUs  0m43.3s/1m30.0s
+
+running (0m44.3s), 2000/2000 VUs, 0 complete and 0 interrupted iterations
+sse    [  49% ] 2000/2000 VUs  0m44.3s/1m30.0s
+
+running (0m45.3s), 2000/2000 VUs, 0 complete and 0 interrupted iterations
+sse    [  50% ] 2000/2000 VUs  0m45.3s/1m30.0s
+
+running (0m46.3s), 2000/2000 VUs, 0 complete and 0 interrupted iterations
+sse    [  51% ] 2000/2000 VUs  0m46.3s/1m30.0s
+
+running (0m47.3s), 2000/2000 VUs, 0 complete and 0 interrupted iterations
+sse    [  53% ] 2000/2000 VUs  0m47.3s/1m30.0s
+
+running (0m48.3s), 2000/2000 VUs, 0 complete and 0 interrupted iterations
+sse    [  54% ] 2000/2000 VUs  0m48.3s/1m30.0s
+
+running (0m49.3s), 2000/2000 VUs, 0 complete and 0 interrupted iterations
+sse    [  55% ] 2000/2000 VUs  0m49.3s/1m30.0s
+
+running (0m50.3s), 2000/2000 VUs, 0 complete and 0 interrupted iterations
+sse    [  56% ] 2000/2000 VUs  0m50.3s/1m30.0s
+
+running (0m51.3s), 2000/2000 VUs, 0 complete and 0 interrupted iterations
+sse    [  57% ] 2000/2000 VUs  0m51.3s/1m30.0s
+
+running (0m52.3s), 2000/2000 VUs, 0 complete and 0 interrupted iterations
+sse    [  58% ] 2000/2000 VUs  0m52.3s/1m30.0s
+
+running (0m53.3s), 2000/2000 VUs, 0 complete and 0 interrupted iterations
+sse    [  59% ] 2000/2000 VUs  0m53.3s/1m30.0s
+
+running (0m54.3s), 2000/2000 VUs, 0 complete and 0 interrupted iterations
+sse    [  60% ] 2000/2000 VUs  0m54.3s/1m30.0s
+
+running (0m55.3s), 2000/2000 VUs, 0 complete and 0 interrupted iterations
+sse    [  61% ] 2000/2000 VUs  0m55.3s/1m30.0s
+
+running (0m56.3s), 2000/2000 VUs, 0 complete and 0 interrupted iterations
+sse    [  63% ] 2000/2000 VUs  0m56.3s/1m30.0s
+
+running (0m57.3s), 2000/2000 VUs, 0 complete and 0 interrupted iterations
+sse    [  64% ] 2000/2000 VUs  0m57.3s/1m30.0s
+
+running (0m58.3s), 2000/2000 VUs, 0 complete and 0 interrupted iterations
+sse    [  65% ] 2000/2000 VUs  0m58.3s/1m30.0s
+
+running (0m59.3s), 2000/2000 VUs, 0 complete and 0 interrupted iterations
+sse    [  66% ] 2000/2000 VUs  0m59.3s/1m30.0s
+
+running (1m00.3s), 2000/2000 VUs, 0 complete and 0 interrupted iterations
+sse    [  67% ] 2000/2000 VUs  1m00.3s/1m30.0s
+
+running (1m01.3s), 2000/2000 VUs, 0 complete and 0 interrupted iterations
+sse    [  68% ] 2000/2000 VUs  1m01.3s/1m30.0s
+
+running (1m02.3s), 2000/2000 VUs, 0 complete and 0 interrupted iterations
+sse    [  69% ] 2000/2000 VUs  1m02.3s/1m30.0s
+
+running (1m03.3s), 2000/2000 VUs, 0 complete and 0 interrupted iterations
+sse    [  70% ] 2000/2000 VUs  1m03.3s/1m30.0s
+
+running (1m04.3s), 2000/2000 VUs, 0 complete and 0 interrupted iterations
+sse    [  71% ] 2000/2000 VUs  1m04.3s/1m30.0s
+
+running (1m05.3s), 2000/2000 VUs, 0 complete and 0 interrupted iterations
+sse    [  73% ] 2000/2000 VUs  1m05.3s/1m30.0s
+
+running (1m06.3s), 2000/2000 VUs, 0 complete and 0 interrupted iterations
+sse    [  74% ] 2000/2000 VUs  1m06.3s/1m30.0s
+
+running (1m07.3s), 2000/2000 VUs, 0 complete and 0 interrupted iterations
+sse    [  75% ] 2000/2000 VUs  1m07.3s/1m30.0s
+
+running (1m08.3s), 2000/2000 VUs, 0 complete and 0 interrupted iterations
+sse    [  76% ] 2000/2000 VUs  1m08.3s/1m30.0s
+
+running (1m09.3s), 2000/2000 VUs, 0 complete and 0 interrupted iterations
+sse    [  77% ] 2000/2000 VUs  1m09.3s/1m30.0s
+
+running (1m10.3s), 2000/2000 VUs, 0 complete and 0 interrupted iterations
+sse    [  78% ] 2000/2000 VUs  1m10.3s/1m30.0s
+
+running (1m11.3s), 2000/2000 VUs, 0 complete and 0 interrupted iterations
+sse    [  79% ] 2000/2000 VUs  1m11.3s/1m30.0s
+
+running (1m12.3s), 2000/2000 VUs, 0 complete and 0 interrupted iterations
+sse    [  80% ] 2000/2000 VUs  1m12.3s/1m30.0s
+
+running (1m13.3s), 2000/2000 VUs, 0 complete and 0 interrupted iterations
+sse    [  81% ] 2000/2000 VUs  1m13.3s/1m30.0s
+
+running (1m14.3s), 2000/2000 VUs, 0 complete and 0 interrupted iterations
+sse    [  83% ] 2000/2000 VUs  1m14.3s/1m30.0s
+
+running (1m15.3s), 2000/2000 VUs, 0 complete and 0 interrupted iterations
+sse    [  84% ] 2000/2000 VUs  1m15.3s/1m30.0s
+
+running (1m16.3s), 2000/2000 VUs, 0 complete and 0 interrupted iterations
+sse    [  85% ] 2000/2000 VUs  1m16.3s/1m30.0s
+
+running (1m17.3s), 2000/2000 VUs, 0 complete and 0 interrupted iterations
+sse    [  86% ] 2000/2000 VUs  1m17.3s/1m30.0s
+
+running (1m18.3s), 2000/2000 VUs, 0 complete and 0 interrupted iterations
+sse    [  87% ] 2000/2000 VUs  1m18.3s/1m30.0s
+
+running (1m19.3s), 2000/2000 VUs, 0 complete and 0 interrupted iterations
+sse    [  88% ] 2000/2000 VUs  1m19.3s/1m30.0s
+
+running (1m20.3s), 2000/2000 VUs, 0 complete and 0 interrupted iterations
+sse    [  89% ] 2000/2000 VUs  1m20.3s/1m30.0s
+
+running (1m21.3s), 2000/2000 VUs, 0 complete and 0 interrupted iterations
+sse    [  90% ] 2000/2000 VUs  1m21.3s/1m30.0s
+
+running (1m22.3s), 2000/2000 VUs, 0 complete and 0 interrupted iterations
+sse    [  91% ] 2000/2000 VUs  1m22.3s/1m30.0s
+
+running (1m23.3s), 2000/2000 VUs, 0 complete and 0 interrupted iterations
+sse    [  93% ] 2000/2000 VUs  1m23.3s/1m30.0s
+
+running (1m24.3s), 2000/2000 VUs, 0 complete and 0 interrupted iterations
+sse    [  94% ] 2000/2000 VUs  1m24.3s/1m30.0s
+
+running (1m25.3s), 2000/2000 VUs, 0 complete and 0 interrupted iterations
+sse    [  95% ] 2000/2000 VUs  1m25.3s/1m30.0s
+
+running (1m26.3s), 2000/2000 VUs, 0 complete and 0 interrupted iterations
+sse    [  96% ] 2000/2000 VUs  1m26.3s/1m30.0s
+
+running (1m27.3s), 2000/2000 VUs, 0 complete and 0 interrupted iterations
+sse    [  97% ] 2000/2000 VUs  1m27.3s/1m30.0s
+
+running (1m28.3s), 2000/2000 VUs, 0 complete and 0 interrupted iterations
+sse    [  98% ] 2000/2000 VUs  1m28.3s/1m30.0s
+
+running (1m29.3s), 2000/2000 VUs, 0 complete and 0 interrupted iterations
+sse    [  99% ] 2000/2000 VUs  1m29.3s/1m30.0s
+time="2026-12-08T01:41:33Z" level=warning msg="No script iterations fully finished, consider making the test duration longer"
+
+
+  █ TOTAL RESULTS 
+
+    EXECUTION
+    vus.............: 2000   min=19   max=2000
+    vus_max.........: 2000   min=2000 max=2000
+
+    NETWORK
+    data_received...: 328 kB 3.6 kB/s
+    data_sent.......: 540 kB 6.0 kB/s
+
+
+
+
+running (1m30.1s), 0000/2000 VUs, 0 complete and 2000 interrupted iterations
+sse  ✓ [ 100% ] 1999/2000 VUs  1m30s

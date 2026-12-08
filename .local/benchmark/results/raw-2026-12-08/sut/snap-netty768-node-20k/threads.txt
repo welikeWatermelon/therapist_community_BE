@@ -1,0 +1,246 @@
+Picked up JAVA_TOOL_OPTIONS: 
+1:
+2026-12-08 10:55:36
+Full thread dump OpenJDK 64-Bit Server VM (17.0.21.1+2 mixed mode, sharing):
+
+Threads class SMR info:
+_java_thread_list=0x00007f96e401df70, length=25, elements={
+0x00007f970015dac0, 0x00007f970015f120, 0x00007f97001657b0, 0x00007f9700166dc0,
+0x00007f9700168390, 0x00007f9700169f00, 0x00007f970016b660, 0x00007f970016cc20,
+0x00007f970018e2b0, 0x00007f9700192880, 0x00007f9700232bb0, 0x00007f97012a72c0,
+0x00007f97014c2190, 0x00007f970171dd50, 0x00007f9701a48c80, 0x00007f9701a4e140,
+0x00007f970002c280, 0x00007f96cc003290, 0x00007f96e00b4200, 0x00007f967c0d9a00,
+0x00007f96cc004a60, 0x00007f96cc005cf0, 0x00007f966c491060, 0x00007f96cc014f40,
+0x00007f9668a0de50
+}
+
+"Reference Handler" #2 daemon prio=10 os_prio=0 cpu=77.37ms elapsed=201.12s tid=0x00007f970015dac0 nid=0xe waiting on condition  [0x00007f9704c49000]
+   java.lang.Thread.State: RUNNABLE
+	at java.lang.ref.Reference.waitForReferencePendingList(java.base@17.0.21.1/Native Method)
+	at java.lang.ref.Reference.processPendingReferences(java.base@17.0.21.1/Reference.java:253)
+	at java.lang.ref.Reference$ReferenceHandler.run(java.base@17.0.21.1/Reference.java:215)
+
+"Finalizer" #3 daemon prio=8 os_prio=0 cpu=0.30ms elapsed=201.12s tid=0x00007f970015f120 nid=0xf in Object.wait()  [0x00007f9704b49000]
+   java.lang.Thread.State: WAITING (on object monitor)
+	at java.lang.Object.wait(java.base@17.0.21.1/Native Method)
+	- waiting on <0x00000000d0000af8> (a java.lang.ref.ReferenceQueue$Lock)
+	at java.lang.ref.ReferenceQueue.remove(java.base@17.0.21.1/ReferenceQueue.java:155)
+	- locked <0x00000000d0000af8> (a java.lang.ref.ReferenceQueue$Lock)
+	at java.lang.ref.ReferenceQueue.remove(java.base@17.0.21.1/ReferenceQueue.java:176)
+	at java.lang.ref.Finalizer$FinalizerThread.run(java.base@17.0.21.1/Finalizer.java:172)
+
+"Signal Dispatcher" #4 daemon prio=9 os_prio=0 cpu=0.44ms elapsed=201.11s tid=0x00007f97001657b0 nid=0x10 waiting on condition  [0x0000000000000000]
+   java.lang.Thread.State: RUNNABLE
+
+"Service Thread" #5 daemon prio=9 os_prio=0 cpu=31.34ms elapsed=201.11s tid=0x00007f9700166dc0 nid=0x11 runnable  [0x0000000000000000]
+   java.lang.Thread.State: RUNNABLE
+
+"Monitor Deflation Thread" #6 daemon prio=9 os_prio=0 cpu=20.74ms elapsed=201.11s tid=0x00007f9700168390 nid=0x12 runnable  [0x0000000000000000]
+   java.lang.Thread.State: RUNNABLE
+
+"C2 CompilerThread0" #7 daemon prio=9 os_prio=0 cpu=36097.27ms elapsed=201.11s tid=0x00007f9700169f00 nid=0x13 waiting on condition  [0x0000000000000000]
+   java.lang.Thread.State: RUNNABLE
+   No compile task
+
+"C1 CompilerThread0" #8 daemon prio=9 os_prio=0 cpu=4990.16ms elapsed=201.11s tid=0x00007f970016b660 nid=0x14 waiting on condition  [0x0000000000000000]
+   java.lang.Thread.State: RUNNABLE
+   No compile task
+
+"Sweeper thread" #9 daemon prio=9 os_prio=0 cpu=246.45ms elapsed=201.11s tid=0x00007f970016cc20 nid=0x15 runnable  [0x0000000000000000]
+   java.lang.Thread.State: RUNNABLE
+
+"Notification Thread" #10 daemon prio=9 os_prio=0 cpu=256.51ms elapsed=201.11s tid=0x00007f970018e2b0 nid=0x16 runnable  [0x0000000000000000]
+   java.lang.Thread.State: RUNNABLE
+
+"Common-Cleaner" #11 daemon prio=8 os_prio=0 cpu=1.98ms elapsed=201.10s tid=0x00007f9700192880 nid=0x18 in Object.wait()  [0x00007f96e91fe000]
+   java.lang.Thread.State: TIMED_WAITING (on object monitor)
+	at java.lang.Object.wait(java.base@17.0.21.1/Native Method)
+	- waiting on <no object reference available>
+	at java.lang.ref.ReferenceQueue.remove(java.base@17.0.21.1/ReferenceQueue.java:155)
+	- locked <0x00000000d0000d40> (a java.lang.ref.ReferenceQueue$Lock)
+	at jdk.internal.ref.CleanerImpl.run(java.base@17.0.21.1/CleanerImpl.java:140)
+	at java.lang.Thread.run(java.base@17.0.21.1/Thread.java:840)
+	at jdk.internal.misc.InnocuousThread.run(java.base@17.0.21.1/InnocuousThread.java:162)
+
+"Cleaner-0" #12 daemon prio=8 os_prio=0 cpu=112.50ms elapsed=200.99s tid=0x00007f9700232bb0 nid=0x19 in Object.wait()  [0x00007f96e90fe000]
+   java.lang.Thread.State: TIMED_WAITING (on object monitor)
+	at java.lang.Object.wait(java.base@17.0.21.1/Native Method)
+	- waiting on <no object reference available>
+	at java.lang.ref.ReferenceQueue.remove(java.base@17.0.21.1/ReferenceQueue.java:155)
+	- locked <0x00000000d0000f00> (a java.lang.ref.ReferenceQueue$Lock)
+	at jdk.internal.ref.CleanerImpl.run(java.base@17.0.21.1/CleanerImpl.java:140)
+	at java.lang.Thread.run(java.base@17.0.21.1/Thread.java:840)
+	at jdk.internal.misc.InnocuousThread.run(java.base@17.0.21.1/InnocuousThread.java:162)
+
+"boundedElastic-evictor-1" #17 daemon prio=5 os_prio=0 cpu=1.47ms elapsed=195.49s tid=0x00007f97012a72c0 nid=0x1d waiting on condition  [0x00007f96e8efd000]
+   java.lang.Thread.State: TIMED_WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@17.0.21.1/Native Method)
+	- parking to wait for  <0x00000000dcf7ab30> (a java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject)
+	at java.util.concurrent.locks.LockSupport.parkNanos(java.base@17.0.21.1/LockSupport.java:252)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos(java.base@17.0.21.1/AbstractQueuedSynchronizer.java:1679)
+	at java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(java.base@17.0.21.1/ScheduledThreadPoolExecutor.java:1182)
+	at java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(java.base@17.0.21.1/ScheduledThreadPoolExecutor.java:899)
+	at java.util.concurrent.ThreadPoolExecutor.getTask(java.base@17.0.21.1/ThreadPoolExecutor.java:1062)
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(java.base@17.0.21.1/ThreadPoolExecutor.java:1122)
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(java.base@17.0.21.1/ThreadPoolExecutor.java:635)
+	at java.lang.Thread.run(java.base@17.0.21.1/Thread.java:840)
+
+"lettuce-timer-4-1" #18 daemon prio=5 os_prio=0 cpu=109.20ms elapsed=194.87s tid=0x00007f97014c2190 nid=0x1e waiting on condition  [0x00007f96e8dfd000]
+   java.lang.Thread.State: TIMED_WAITING (sleeping)
+	at java.lang.Thread.sleep(java.base@17.0.21.1/Native Method)
+	at io.netty.util.HashedWheelTimer$Worker.waitForNextTick(HashedWheelTimer.java:598)
+	at io.netty.util.HashedWheelTimer$Worker.run(HashedWheelTimer.java:494)
+	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)
+	at java.lang.Thread.run(java.base@17.0.21.1/Thread.java:840)
+
+"lettuce-epollEventLoop-5-1" #19 daemon prio=5 os_prio=0 cpu=245.26ms elapsed=193.90s tid=0x00007f970171dd50 nid=0x1f runnable  [0x00007f96e89fe000]
+   java.lang.Thread.State: RUNNABLE
+	at io.netty.channel.epoll.Native.epollWait0(Native Method)
+	at io.netty.channel.epoll.Native.epollWait(Native.java:193)
+	at io.netty.channel.epoll.EpollEventLoop.epollWait(EpollEventLoop.java:304)
+	at io.netty.channel.epoll.EpollEventLoop.run(EpollEventLoop.java:368)
+	at io.netty.util.concurrent.SingleThreadEventExecutor$4.run(SingleThreadEventExecutor.java:998)
+	at io.netty.util.internal.ThreadExecutorMap$2.run(ThreadExecutorMap.java:74)
+	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)
+	at java.lang.Thread.run(java.base@17.0.21.1/Thread.java:840)
+
+"reactor-http-epoll-1" #20 daemon prio=5 os_prio=0 cpu=12932.75ms elapsed=192.54s tid=0x00007f9701a48c80 nid=0x20 runnable  [0x00007f96e84fd000]
+   java.lang.Thread.State: RUNNABLE
+	at io.netty.channel.epoll.Native.epollWait(Native Method)
+	at io.netty.channel.epoll.Native.epollWait(Native.java:220)
+	at io.netty.channel.epoll.Native.epollWait(Native.java:213)
+	at io.netty.channel.epoll.EpollEventLoop.epollWaitNoTimerChange(EpollEventLoop.java:308)
+	at io.netty.channel.epoll.EpollEventLoop.run(EpollEventLoop.java:365)
+	at io.netty.util.concurrent.SingleThreadEventExecutor$4.run(SingleThreadEventExecutor.java:998)
+	at io.netty.util.internal.ThreadExecutorMap$2.run(ThreadExecutorMap.java:74)
+	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)
+	at java.lang.Thread.run(java.base@17.0.21.1/Thread.java:840)
+
+"server" #21 prio=5 os_prio=0 cpu=1.53ms elapsed=192.53s tid=0x00007f9701a4e140 nid=0x21 waiting on condition  [0x00007f96e83fd000]
+   java.lang.Thread.State: WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@17.0.21.1/Native Method)
+	- parking to wait for  <0x00000000d02c6908> (a java.util.concurrent.CountDownLatch$Sync)
+	at java.util.concurrent.locks.LockSupport.park(java.base@17.0.21.1/LockSupport.java:211)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer.acquire(java.base@17.0.21.1/AbstractQueuedSynchronizer.java:715)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer.acquireSharedInterruptibly(java.base@17.0.21.1/AbstractQueuedSynchronizer.java:1047)
+	at java.util.concurrent.CountDownLatch.await(java.base@17.0.21.1/CountDownLatch.java:230)
+	at reactor.core.publisher.BlockingSingleSubscriber.blockingGet(BlockingSingleSubscriber.java:91)
+	at reactor.core.publisher.Mono.block(Mono.java:1779)
+	at org.springframework.boot.web.embedded.netty.NettyWebServer$1.run(NettyWebServer.java:227)
+
+"DestroyJavaVM" #22 prio=5 os_prio=0 cpu=5511.66ms elapsed=192.49s tid=0x00007f970002c280 nid=0x7 waiting on condition  [0x0000000000000000]
+   java.lang.Thread.State: RUNNABLE
+
+"reactor-http-epoll-2" #23 daemon prio=5 os_prio=0 cpu=12511.75ms elapsed=192.12s tid=0x00007f96cc003290 nid=0x22 runnable  [0x00007f96e82fd000]
+   java.lang.Thread.State: RUNNABLE
+	at io.netty.channel.epoll.Native.epollWait(Native Method)
+	at io.netty.channel.epoll.Native.epollWait(Native.java:220)
+	at io.netty.channel.epoll.Native.epollWait(Native.java:213)
+	at io.netty.channel.epoll.EpollEventLoop.epollWaitNoTimerChange(EpollEventLoop.java:308)
+	at io.netty.channel.epoll.EpollEventLoop.run(EpollEventLoop.java:365)
+	at io.netty.util.concurrent.SingleThreadEventExecutor$4.run(SingleThreadEventExecutor.java:998)
+	at io.netty.util.internal.ThreadExecutorMap$2.run(ThreadExecutorMap.java:74)
+	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)
+	at java.lang.Thread.run(java.base@17.0.21.1/Thread.java:840)
+
+"boundedElastic-1" #24 daemon prio=5 os_prio=0 cpu=614.60ms elapsed=191.93s tid=0x00007f96e00b4200 nid=0x23 waiting on condition  [0x00007f96e81fd000]
+   java.lang.Thread.State: WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@17.0.21.1/Native Method)
+	- parking to wait for  <0x00000000d046c270> (a java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject)
+	at java.util.concurrent.locks.LockSupport.park(java.base@17.0.21.1/LockSupport.java:341)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(java.base@17.0.21.1/AbstractQueuedSynchronizer.java:506)
+	at java.util.concurrent.ForkJoinPool.unmanagedBlock(java.base@17.0.21.1/ForkJoinPool.java:3465)
+	at java.util.concurrent.ForkJoinPool.managedBlock(java.base@17.0.21.1/ForkJoinPool.java:3436)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(java.base@17.0.21.1/AbstractQueuedSynchronizer.java:1630)
+	at java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(java.base@17.0.21.1/ScheduledThreadPoolExecutor.java:1170)
+	at java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(java.base@17.0.21.1/ScheduledThreadPoolExecutor.java:899)
+	at java.util.concurrent.ThreadPoolExecutor.getTask(java.base@17.0.21.1/ThreadPoolExecutor.java:1062)
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(java.base@17.0.21.1/ThreadPoolExecutor.java:1122)
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(java.base@17.0.21.1/ThreadPoolExecutor.java:635)
+	at java.lang.Thread.run(java.base@17.0.21.1/Thread.java:840)
+
+"Attach Listener" #27 daemon prio=9 os_prio=0 cpu=2.68ms elapsed=191.54s tid=0x00007f967c0d9a00 nid=0x3f waiting on condition  [0x0000000000000000]
+   java.lang.Thread.State: RUNNABLE
+
+"reactor-http-epoll-3" #28 daemon prio=5 os_prio=0 cpu=12189.62ms elapsed=159.87s tid=0x00007f96cc004a60 nid=0xb1 runnable  [0x00007f96d97fc000]
+   java.lang.Thread.State: RUNNABLE
+	at io.netty.channel.epoll.Native.epollWait(Native Method)
+	at io.netty.channel.epoll.Native.epollWait(Native.java:220)
+	at io.netty.channel.epoll.Native.epollWait(Native.java:213)
+	at io.netty.channel.epoll.EpollEventLoop.epollWaitNoTimerChange(EpollEventLoop.java:308)
+	at io.netty.channel.epoll.EpollEventLoop.run(EpollEventLoop.java:365)
+	at io.netty.util.concurrent.SingleThreadEventExecutor$4.run(SingleThreadEventExecutor.java:998)
+	at io.netty.util.internal.ThreadExecutorMap$2.run(ThreadExecutorMap.java:74)
+	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)
+	at java.lang.Thread.run(java.base@17.0.21.1/Thread.java:840)
+
+"reactor-http-epoll-4" #29 daemon prio=5 os_prio=0 cpu=12413.46ms elapsed=158.93s tid=0x00007f96cc005cf0 nid=0xb2 runnable  [0x00007f96d92fb000]
+   java.lang.Thread.State: RUNNABLE
+	at io.netty.channel.epoll.Native.epollWait(Native Method)
+	at io.netty.channel.epoll.Native.epollWait(Native.java:220)
+	at io.netty.channel.epoll.Native.epollWait(Native.java:213)
+	at io.netty.channel.epoll.EpollEventLoop.epollWaitNoTimerChange(EpollEventLoop.java:308)
+	at io.netty.channel.epoll.EpollEventLoop.run(EpollEventLoop.java:365)
+	at io.netty.util.concurrent.SingleThreadEventExecutor$4.run(SingleThreadEventExecutor.java:998)
+	at io.netty.util.internal.ThreadExecutorMap$2.run(ThreadExecutorMap.java:74)
+	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)
+	at java.lang.Thread.run(java.base@17.0.21.1/Thread.java:840)
+
+"parallel-2" #31 daemon prio=5 os_prio=0 cpu=1339.93ms elapsed=158.69s tid=0x00007f966c491060 nid=0xb3 waiting on condition  [0x00007f96d8dfa000]
+   java.lang.Thread.State: TIMED_WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@17.0.21.1/Native Method)
+	- parking to wait for  <0x00000000d0d02d08> (a java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject)
+	at java.util.concurrent.locks.LockSupport.parkNanos(java.base@17.0.21.1/LockSupport.java:252)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos(java.base@17.0.21.1/AbstractQueuedSynchronizer.java:1679)
+	at java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(java.base@17.0.21.1/ScheduledThreadPoolExecutor.java:1182)
+	at java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(java.base@17.0.21.1/ScheduledThreadPoolExecutor.java:899)
+	at java.util.concurrent.ThreadPoolExecutor.getTask(java.base@17.0.21.1/ThreadPoolExecutor.java:1062)
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(java.base@17.0.21.1/ThreadPoolExecutor.java:1122)
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(java.base@17.0.21.1/ThreadPoolExecutor.java:635)
+	at java.lang.Thread.run(java.base@17.0.21.1/Thread.java:840)
+
+"parallel-1" #30 daemon prio=5 os_prio=0 cpu=1373.99ms elapsed=158.69s tid=0x00007f96cc014f40 nid=0xb4 waiting on condition  [0x00007f96d8cfa000]
+   java.lang.Thread.State: TIMED_WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@17.0.21.1/Native Method)
+	- parking to wait for  <0x00000000d0d02f38> (a java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject)
+	at java.util.concurrent.locks.LockSupport.parkNanos(java.base@17.0.21.1/LockSupport.java:252)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos(java.base@17.0.21.1/AbstractQueuedSynchronizer.java:1679)
+	at java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(java.base@17.0.21.1/ScheduledThreadPoolExecutor.java:1182)
+	at java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(java.base@17.0.21.1/ScheduledThreadPoolExecutor.java:899)
+	at java.util.concurrent.ThreadPoolExecutor.getTask(java.base@17.0.21.1/ThreadPoolExecutor.java:1062)
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(java.base@17.0.21.1/ThreadPoolExecutor.java:1122)
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(java.base@17.0.21.1/ThreadPoolExecutor.java:635)
+	at java.lang.Thread.run(java.base@17.0.21.1/Thread.java:840)
+
+"lettuce-epollEventLoop-5-2" #32 daemon prio=5 os_prio=0 cpu=36679.12ms elapsed=158.11s tid=0x00007f9668a0de50 nid=0xb5 runnable  [0x00007f96d8bfa000]
+   java.lang.Thread.State: RUNNABLE
+	at io.netty.channel.epoll.Native.epollWait(Native Method)
+	at io.netty.channel.epoll.Native.epollWait(Native.java:220)
+	at io.netty.channel.epoll.Native.epollWait(Native.java:213)
+	at io.netty.channel.epoll.EpollEventLoop.epollWaitNoTimerChange(EpollEventLoop.java:308)
+	at io.netty.channel.epoll.EpollEventLoop.run(EpollEventLoop.java:365)
+	at io.netty.util.concurrent.SingleThreadEventExecutor$4.run(SingleThreadEventExecutor.java:998)
+	at io.netty.util.internal.ThreadExecutorMap$2.run(ThreadExecutorMap.java:74)
+	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)
+	at java.lang.Thread.run(java.base@17.0.21.1/Thread.java:840)
+
+"G1 Refine#1" os_prio=0 cpu=0.06ms elapsed=173.96s tid=0x00007f96d400a320 nid=0x60 runnable  
+
+"GC Thread#1" os_prio=0 cpu=5811.75ms elapsed=200.55s tid=0x00007f96d0005c10 nid=0x1a runnable  
+
+"VM Periodic Task Thread" os_prio=0 cpu=129.42ms elapsed=201.11s tid=0x00007f9700190650 nid=0x17 waiting on condition  
+
+"VM Thread" os_prio=0 cpu=328.58ms elapsed=201.13s tid=0x00007f97001584a0 nid=0xd runnable  
+
+"G1 Service" os_prio=0 cpu=43.30ms elapsed=201.22s tid=0x00007f970012b930 nid=0xc runnable  
+
+"G1 Refine#0" os_prio=0 cpu=244.18ms elapsed=201.22s tid=0x00007f970012a8a0 nid=0xb runnable  
+
+"G1 Conc#0" os_prio=0 cpu=7669.93ms elapsed=201.22s tid=0x00007f970006fa00 nid=0xa runnable  
+
+"G1 Main Marker" os_prio=0 cpu=6.39ms elapsed=201.22s tid=0x00007f970006ecd0 nid=0x9 runnable  
+
+"GC Thread#0" os_prio=0 cpu=5617.18ms elapsed=201.22s tid=0x00007f97000674a0 nid=0x8 runnable  
+
+JNI global refs: 35, weak refs: 4
+

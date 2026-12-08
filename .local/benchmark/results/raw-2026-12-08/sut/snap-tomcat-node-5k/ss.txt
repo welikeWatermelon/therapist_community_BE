@@ -1,0 +1,10 @@
+Total: 253
+TCP:   5066 (estab 2, closed 5054, orphaned 0, timewait 22)
+
+Transport Total     IP        IPv6
+RAW	  1         0         1        
+UDP	  5         4         1        
+TCP	  12        8         4        
+INET	  18        12        6        
+FRAG	  0         0         0        
+

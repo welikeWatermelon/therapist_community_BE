@@ -1,0 +1,5 @@
+CONTAINER ID   NAME               CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O         PIDS
+b6cab9f6ec29   sse-server         0.19%     304.8MiB / 1.861GiB   16.00%    3.15kB / 1.83kB   68.3MB / 299kB    32
+5cd06b542d86   builders-backend   0.18%     482MiB / 1.861GiB     25.30%    752kB / 1.17MB    161MB / 7.95MB    44
+f23bce652737   builders-redis     3.90%     8.957MiB / 1.861GiB   0.47%     11.5MB / 13.9MB   2.05GB / 1.66MB   6
+8904d90d2a2c   builders-db        6.97%     69.22MiB / 1.861GiB   3.63%     3.81MB / 3.86MB   3.73GB / 92.7MB   16

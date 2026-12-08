@@ -1,0 +1,7 @@
+# 톰캣 SSE 벤치 전용 오버라이드 (힙 설정은 이미지 기본값 Xmx768m 유지, 관측 옵션만 추가)
+services:
+  backend:
+    environment:
+      JDK_JAVA_OPTIONS: "-XX:NativeMemoryTracking=summary -Xlog:gc*:file=/tmp/gc.log:time,uptime"
+    ulimits:
+      nofile: { soft: 100000, hard: 100000 }

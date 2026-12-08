@@ -1,0 +1,37 @@
+SSE Load Generator started
+  target=http://172.31.11.19:8080/api/v1/notifications/subscribe  concurrency=5000  ramp=100/600ms
+  token_mode=query  tokens_file=/tmp/bench/tokens.txt
+  tokens_loaded=20000
+
+[2026-12-08T02:03:26.921Z]  attempted=800  connected=470  failed=0  events_recv=0
+[2026-12-08T02:03:31.921Z]  attempted=1600  connected=1356  failed=0  events_recv=0
+[2026-12-08T02:03:36.921Z]  attempted=2400  connected=2314  failed=0  events_recv=0
+[2026-12-08T02:03:41.921Z]  attempted=3300  connected=3223  failed=0  events_recv=0
+[2026-12-08T02:03:46.921Z]  attempted=4100  connected=4090  failed=0  events_recv=0
+[2026-12-08T02:03:51.921Z]  attempted=4900  connected=4900  failed=0  events_recv=0
+[2026-12-08T02:03:56.921Z]  attempted=5000  connected=5000  failed=0  events_recv=0
+[2026-12-08T02:04:01.920Z]  attempted=5000  connected=5000  failed=0  events_recv=0
+[2026-12-08T02:04:06.921Z]  attempted=5000  connected=5000  failed=0  events_recv=0
+[2026-12-08T02:04:11.922Z]  attempted=5000  connected=5000  failed=0  events_recv=0
+[2026-12-08T02:04:16.921Z]  attempted=5000  connected=5000  failed=0  events_recv=0
+[2026-12-08T02:04:21.921Z]  attempted=5000  connected=5000  failed=0  events_recv=0
+[2026-12-08T02:04:26.921Z]  attempted=5000  connected=5000  failed=0  events_recv=0
+[2026-12-08T02:04:31.921Z]  attempted=5000  connected=5000  failed=0  events_recv=0
+[2026-12-08T02:04:36.921Z]  attempted=5000  connected=5000  failed=0  events_recv=0
+[2026-12-08T02:04:41.922Z]  attempted=5000  connected=5000  failed=0  events_recv=0
+[2026-12-08T02:04:46.921Z]  attempted=5000  connected=5000  failed=0  events_recv=0
+[2026-12-08T02:04:51.921Z]  attempted=5000  connected=5000  failed=0  events_recv=0
+[2026-12-08T02:04:56.921Z]  attempted=5000  connected=5000  failed=0  events_recv=0
+[2026-12-08T02:05:01.924Z]  attempted=5000  connected=5000  failed=0  events_recv=0
+[2026-12-08T02:05:06.923Z]  attempted=5000  connected=5000  failed=0  events_recv=0
+[2026-12-08T02:05:11.924Z]  attempted=5000  connected=5000  failed=0  events_recv=0
+[2026-12-08T02:05:16.924Z]  attempted=5000  connected=5000  failed=0  events_recv=0
+[2026-12-08T02:05:21.924Z]  attempted=5000  connected=5000  failed=0  events_recv=0
+[2026-12-08T02:05:26.924Z]  attempted=5000  connected=5000  failed=0  events_recv=0
+[2026-12-08T02:05:31.923Z]  attempted=5000  connected=5000  failed=0  events_recv=0
+[2026-12-08T02:05:36.923Z]  attempted=5000  connected=5000  failed=0  events_recv=0
+[2026-12-08T02:05:41.925Z]  attempted=5000  connected=5000  failed=0  events_recv=0
+[2026-12-08T02:05:46.925Z]  attempted=5000  connected=5000  failed=0  events_recv=0
+[2026-12-08T02:05:51.926Z]  attempted=5000  connected=5000  failed=0  events_recv=0
+[2026-12-08T02:05:56.925Z]  attempted=5000  connected=5000  failed=0  events_recv=0
+[2026-12-08T02:06:01.925Z]  attempted=5000  connected=5000  failed=0  events_recv=0

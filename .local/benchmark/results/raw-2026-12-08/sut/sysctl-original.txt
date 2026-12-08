@@ -1,0 +1,3 @@
+net.core.somaxconn = 4096
+net.ipv4.tcp_max_syn_backlog = 128
+net.core.netdev_max_backlog = 1000

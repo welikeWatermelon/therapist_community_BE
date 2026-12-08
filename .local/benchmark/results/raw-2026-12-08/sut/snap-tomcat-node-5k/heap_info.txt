@@ -1,0 +1,6 @@
+Picked up JAVA_TOOL_OPTIONS: -Xms256m -Xmx768m -XX:+ExitOnOutOfMemoryError -Duser.timezone=Asia/Seoul
+1:
+ garbage-first heap   total 786432K, used 633067K [0x00000000d0000000, 0x0000000100000000)
+  region size 1024K, 1 young (1024K), 0 survivors (0K)
+ Metaspace       used 117178K, committed 118016K, reserved 1179648K
+  class space    used 15770K, committed 16192K, reserved 1048576K

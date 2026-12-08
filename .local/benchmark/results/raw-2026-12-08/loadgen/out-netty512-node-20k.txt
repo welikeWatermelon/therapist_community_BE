@@ -1,0 +1,67 @@
+SSE Load Generator started
+  target=http://172.31.11.19:8081/subscribe  concurrency=20000  ramp=100/600ms
+  token_mode=query  tokens_file=/tmp/bench/tokens.txt
+  tokens_loaded=20000
+
+[2026-12-08T01:46:51.439Z]  attempted=800  connected=651  failed=0  events_recv=0
+[2026-12-08T01:46:56.440Z]  attempted=1600  connected=1595  failed=0  events_recv=0
+[2026-12-08T01:47:01.439Z]  attempted=2400  connected=2400  failed=0  events_recv=0
+[2026-12-08T01:47:06.439Z]  attempted=3300  connected=3266  failed=0  events_recv=0
+[2026-12-08T01:47:11.439Z]  attempted=4100  connected=4100  failed=0  events_recv=0
+[2026-12-08T01:47:16.441Z]  attempted=4900  connected=4900  failed=0  events_recv=0
+[2026-12-08T01:47:21.441Z]  attempted=5800  connected=5793  failed=0  events_recv=0
+[2026-12-08T01:47:26.441Z]  attempted=6600  connected=6600  failed=0  events_recv=0
+[2026-12-08T01:47:31.442Z]  attempted=7400  connected=7400  failed=0  events_recv=0
+[2026-12-08T01:47:36.441Z]  attempted=8300  connected=8290  failed=0  events_recv=0
+[2026-12-08T01:47:41.441Z]  attempted=9100  connected=9100  failed=0  events_recv=0
+[2026-12-08T01:47:46.442Z]  attempted=9900  connected=9900  failed=0  events_recv=0
+[2026-12-08T01:47:51.442Z]  attempted=10800  connected=10776  failed=0  events_recv=0
+[2026-12-08T01:47:56.442Z]  attempted=11600  connected=11600  failed=0  events_recv=0
+[2026-12-08T01:48:01.446Z]  attempted=12400  connected=12400  failed=0  events_recv=0
+[2026-12-08T01:48:06.446Z]  attempted=13300  connected=13281  failed=0  events_recv=0
+[2026-12-08T01:48:11.446Z]  attempted=14100  connected=14100  failed=0  events_recv=0
+[2026-12-08T01:48:16.446Z]  attempted=14900  connected=14900  failed=0  events_recv=0
+[2026-12-08T01:48:21.447Z]  attempted=15800  connected=15762  failed=0  events_recv=0
+[2026-12-08T01:48:26.447Z]  attempted=16600  connected=16429  failed=0  events_recv=0
+[2026-12-08T01:48:31.447Z]  attempted=17400  connected=17253  failed=0  events_recv=0
+[2026-12-08T01:48:36.447Z]  attempted=18300  connected=17417  failed=0  events_recv=0
+[2026-12-08T01:48:41.447Z]  attempted=19100  connected=17508  failed=0  events_recv=0
+[2026-12-08T01:48:46.447Z]  attempted=19900  connected=17553  failed=0  events_recv=0
+[2026-12-08T01:48:51.447Z]  attempted=20000  connected=17556  failed=0  events_recv=0
+[2026-12-08T01:48:56.448Z]  attempted=20000  connected=17558  failed=0  events_recv=0
+[2026-12-08T01:49:01.453Z]  attempted=20000  connected=17558  failed=0  events_recv=0
+[2026-12-08T01:49:06.457Z]  attempted=20000  connected=17558  failed=0  events_recv=0
+[2026-12-08T01:49:11.462Z]  attempted=20000  connected=17558  failed=0  events_recv=0
+[2026-12-08T01:49:16.462Z]  attempted=20000  connected=17600  failed=0  events_recv=0
+[2026-12-08T01:49:21.462Z]  attempted=20000  connected=17691  failed=0  events_recv=0
+[2026-12-08T01:49:26.462Z]  attempted=20000  connected=17726  failed=0  events_recv=0
+[2026-12-08T01:49:31.463Z]  attempted=20000  connected=17731  failed=0  events_recv=0
+[2026-12-08T01:49:36.464Z]  attempted=20000  connected=17731  failed=0  events_recv=0
+[2026-12-08T01:49:41.467Z]  attempted=20000  connected=17735  failed=0  events_recv=0
+[2026-12-08T01:49:46.469Z]  attempted=20000  connected=17735  failed=0  events_recv=0
+[2026-12-08T01:49:51.475Z]  attempted=20000  connected=17735  failed=0  events_recv=0
+[2026-12-08T01:49:56.480Z]  attempted=20000  connected=17735  failed=0  events_recv=0
+[2026-12-08T01:50:01.502Z]  attempted=20000  connected=17738  failed=0  events_recv=0
+[2026-12-08T01:50:06.503Z]  attempted=20000  connected=17739  failed=0  events_recv=0
+[2026-12-08T01:50:11.505Z]  attempted=20000  connected=17739  failed=0  events_recv=0
+[2026-12-08T01:50:16.506Z]  attempted=20000  connected=17740  failed=0  events_recv=0
+[2026-12-08T01:50:21.506Z]  attempted=20000  connected=17740  failed=0  events_recv=0
+[2026-12-08T01:50:26.509Z]  attempted=20000  connected=17742  failed=0  events_recv=0
+[2026-12-08T01:50:31.511Z]  attempted=20000  connected=17742  failed=0  events_recv=0
+[2026-12-08T01:50:36.516Z]  attempted=20000  connected=17742  failed=0  events_recv=0
+[2026-12-08T01:50:41.519Z]  attempted=20000  connected=17744  failed=0  events_recv=0
+[2026-12-08T01:50:46.521Z]  attempted=20000  connected=17744  failed=0  events_recv=0
+[2026-12-08T01:50:51.526Z]  attempted=20000  connected=17744  failed=0  events_recv=0
+[2026-12-08T01:50:56.529Z]  attempted=20000  connected=17744  failed=0  events_recv=0
+[2026-12-08T01:51:01.534Z]  attempted=20000  connected=17744  failed=0  events_recv=0
+[2026-12-08T01:51:06.539Z]  attempted=20000  connected=17744  failed=0  events_recv=0
+[2026-12-08T01:51:11.766Z]  attempted=20000  connected=17744  failed=20000  events_recv=0
+[2026-12-08T01:51:16.772Z]  attempted=20000  connected=17744  failed=20000  events_recv=0
+[2026-12-08T01:51:21.774Z]  attempted=20000  connected=17744  failed=20000  events_recv=0
+[2026-12-08T01:51:26.779Z]  attempted=20000  connected=17744  failed=20000  events_recv=0
+[2026-12-08T01:51:31.784Z]  attempted=20000  connected=17744  failed=20000  events_recv=0
+[2026-12-08T01:51:36.784Z]  attempted=20000  connected=17744  failed=20000  events_recv=0
+[2026-12-08T01:51:41.789Z]  attempted=20000  connected=17744  failed=20000  events_recv=0
+
+Shutting down...
+Final:  attempted=20000  connected=17744  failed=20000  events_recv=0

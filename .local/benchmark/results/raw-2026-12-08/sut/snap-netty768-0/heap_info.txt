@@ -1,0 +1,6 @@
+Picked up JAVA_TOOL_OPTIONS: 
+1:
+ garbage-first heap   total 262144K, used 19423K [0x00000000d0000000, 0x0000000100000000)
+  region size 1024K, 1 young (1024K), 0 survivors (0K)
+ Metaspace       used 48192K, committed 48704K, reserved 1114112K
+  class space    used 6499K, committed 6720K, reserved 1048576K

@@ -1,0 +1,24 @@
+[2026-12-08T10:49:49.096+0900][0.103s] Using G1
+[2026-12-08T10:49:49.101+0900][0.108s] Version: 17.0.21.1+2 (release)
+[2026-12-08T10:49:49.101+0900][0.108s] CPUs: 2 total, 2 available
+[2026-12-08T10:49:49.101+0900][0.108s] Memory: 1905M
+[2026-12-08T10:49:49.101+0900][0.108s] Large Page Support: Disabled
+[2026-12-08T10:49:49.101+0900][0.108s] NUMA Support: Disabled
+[2026-12-08T10:49:49.101+0900][0.108s] Compressed Oops: Enabled (32-bit)
+[2026-12-08T10:49:49.101+0900][0.108s] Heap Region Size: 1M
+[2026-12-08T10:49:49.101+0900][0.108s] Heap Min Capacity: 8M
+[2026-12-08T10:49:49.101+0900][0.108s] Heap Initial Capacity: 8M
+[2026-12-08T10:49:49.101+0900][0.108s] Heap Max Capacity: 512M
+[2026-12-08T10:49:49.101+0900][0.108s] Pre-touch: Disabled
+[2026-12-08T10:49:49.101+0900][0.108s] Parallel Workers: 2
+[2026-12-08T10:49:49.101+0900][0.108s] Concurrent Workers: 1
+[2026-12-08T10:49:49.101+0900][0.108s] Concurrent Refinement Workers: 2
+[2026-12-08T10:49:49.101+0900][0.108s] Periodic GC: Disabled
+[2026-12-08T10:49:49.171+0900][0.179s] CDS archive(s) mapped at: [0x00007b63cf000000-0x00007b63cfbcd000-0x00007b63cfbcd000), size 12374016, SharedBaseAddress: 0x00007b63cf000000, ArchiveRelocationMode: 1.
+[2026-12-08T10:49:49.171+0900][0.179s] Compressed class space mapped at: 0x00007b63d0000000-0x00007b6410000000, reserved size: 1073741824
+[2026-12-08T10:49:49.171+0900][0.179s] Narrow klass base: 0x00007b63cf000000, Narrow klass shift: 0, Narrow klass range: 0x100000000
+[2026-12-08T10:49:55.844+0900][6.852s] Heap
+[2026-12-08T10:49:55.846+0900][6.853s]  garbage-first heap   total 10240K, used 2774K [0x00000000e0000000, 0x0000000100000000)
+[2026-12-08T10:49:55.846+0900][6.853s]   region size 1024K, 2 young (2048K), 0 survivors (0K)
+[2026-12-08T10:49:55.846+0900][6.853s]  Metaspace       used 1213K, committed 1408K, reserved 1114112K
+[2026-12-08T10:49:55.846+0900][6.853s]   class space    used 124K, committed 256K, reserved 1048576K

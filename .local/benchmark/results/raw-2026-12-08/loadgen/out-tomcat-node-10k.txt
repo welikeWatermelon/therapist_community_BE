@@ -1,0 +1,18 @@
+SSE Load Generator started
+  target=http://172.31.11.19:8080/api/v1/notifications/subscribe  concurrency=10000  ramp=100/600ms
+  token_mode=query  tokens_file=/tmp/bench/tokens.txt
+  tokens_loaded=20000
+
+[2026-12-08T02:01:32.674Z]  attempted=800  connected=400  failed=0  events_recv=0
+[2026-12-08T02:01:37.675Z]  attempted=1600  connected=1117  failed=0  events_recv=0
+[2026-12-08T02:01:42.675Z]  attempted=2400  connected=1887  failed=0  events_recv=0
+[2026-12-08T02:01:47.676Z]  attempted=3300  connected=2743  failed=0  events_recv=0
+[2026-12-08T02:01:52.676Z]  attempted=4100  connected=3726  failed=0  events_recv=0
+[2026-12-08T02:01:57.676Z]  attempted=4900  connected=4812  failed=0  events_recv=0
+[2026-12-08T02:02:02.676Z]  attempted=5800  connected=5651  failed=0  events_recv=0
+[2026-12-08T02:02:07.676Z]  attempted=6600  connected=6026  failed=0  events_recv=0
+[2026-12-08T02:02:12.676Z]  attempted=7400  connected=6041  failed=0  events_recv=0
+[2026-12-08T02:02:17.677Z]  attempted=8300  connected=6041  failed=8030  events_recv=0
+[2026-12-08T02:02:22.677Z]  attempted=9100  connected=6041  failed=9100  events_recv=0
+[2026-12-08T02:02:27.678Z]  attempted=9900  connected=6041  failed=9900  events_recv=0
+[2026-12-08T02:02:32.681Z]  attempted=10000  connected=6041  failed=10000  events_recv=0
