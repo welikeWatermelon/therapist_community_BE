@@ -1,20 +1,20 @@
 <div align="center">
 
-# MelonMe
+# MelonMe — Backend
 
-### 치료사 전용 커뮤니티 플랫폼 백엔드
+### 인지 발달 치료사를 위한 치료 자료 공유 · 피드백 커뮤니티
 
 ![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.5.10-6DB33F?logo=springboot&logoColor=white)
 ![Java](https://img.shields.io/badge/Java-17-007396?logo=openjdk&logoColor=white)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16_+_pgvector-4169E1?logo=postgresql&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16_+_pg__trgm_+_pgvector-4169E1?logo=postgresql&logoColor=white)
 ![Redis](https://img.shields.io/badge/Redis-7-DC382D?logo=redis&logoColor=white)
-![Spring Security](https://img.shields.io/badge/Spring_Security-JWT-6DB33F?logo=springsecurity&logoColor=white)
 ![Spring AI](https://img.shields.io/badge/Spring_AI-OpenAI_Embedding-6DB33F?logo=spring&logoColor=white)
-![AWS](https://img.shields.io/badge/AWS-S3_·_ECR_·_EC2-232F3E?logo=amazonwebservices&logoColor=white)
+![AWS](https://img.shields.io/badge/AWS-EC2_·_S3_·_ECR-232F3E?logo=amazonwebservices&logoColor=white)
 ![GitHub Actions](https://img.shields.io/badge/CI%2FCD-GitHub_Actions-2088FF?logo=githubactions&logoColor=white)
 
-치료사 면허 인증을 거친 전문가들이 활동하는 커뮤니티 —
-**비즈니스 도메인 18개 · Flyway V1~V52 · REST 엔드포인트 88개 · 테스트 496개**
+🔗 [melonnetherapists.com](https://www.melonnetherapists.com/)
+
+**비즈니스 도메인 18개 · Flyway V1~V52 · REST 엔드포인트 88개 · 테스트 메서드 498개**
 
 </div>
 
@@ -22,273 +22,526 @@
 
 ## 목차
 
-- [프로젝트 목표](#프로젝트-목표)
-- [기술 스택](#기술-스택)
-- [도메인 모듈](#도메인-모듈)
-- [핵심 기능 상세](#핵심-기능-상세)
-- [기술적 이슈 해결 과정](#기술적-이슈-해결-과정)
-- [성능 튜닝](#성능-튜닝)
-- [테스트](#테스트)
-- [실행 방법](#실행-방법)
-- [배포 & 운영](#배포--운영)
+1. [서비스 소개](#1-서비스-소개)
+2. [전체 아키텍처](#2-전체-아키텍처)
+3. [요청 하나가 처리되는 흐름](#3-요청-하나가-처리되는-흐름)
+4. [도메인 구성과 의존 규칙](#4-도메인-구성과-의존-규칙)
+5. [내가 구현한 것 (김영준)](#5-내가-구현한-것-김영준)
+   - [5-1. 키워드 / 의미 검색](#5-1-키워드--의미-검색--314ms--03ms)
+   - [5-2. 도메인 순환 참조 제거](#5-2-도메인-순환-참조-제거--facade--도메인-이벤트)
+   - [5-3. 실시간 알림과 SSE 서버 분리](#5-3-실시간-알림과-sse-서버-분리--6268oom--20000-연결)
+   - [5-4. 팔로우와 게시글 공개 범위](#5-4-팔로우와-게시글-공개-범위)
+   - [5-5. 1:1 쪽지](#5-5-11-쪽지)
+6. [팀이 함께 만든 기능](#6-팀이-함께-만든-기능)
+7. [패키지 구조](#7-패키지-구조)
+8. [테스트](#8-테스트)
+9. [실행 방법](#9-실행-방법)
+10. [배포와 운영](#10-배포와-운영)
+11. [문서 안내](#11-문서-안내)
 
 ---
 
-## 프로젝트 목표
+## 1. 서비스 소개
 
-- 치료사 면허 인증을 통해 **검증된 전문가만 참여하는 커뮤니티 플랫폼**을 구현합니다.
-- 단순 CRUD를 넘어 JWT Refresh Token Family Rotation, SSE 실시간 알림, pg_trgm/pgvector 이중 검색 전략, Gemini RAG 기반 AI 자동댓글, 이벤트 파티셔닝 기반 행동 분석 등 **실무 수준의 기술 과제를 직접 해결**합니다.
-- DDD 도메인 경계 원칙, 3계층 테스트 분리, Flyway 마이그레이션, ADR(Architecture Decision Record) 문서화로 **유지보수 가능한 코드베이스**를 만듭니다.
+MelonMe는 **면허 인증을 마친 인지 발달 치료사**들이 치료 자료를 공유하고, 경력이 짧은 치료사가 경력자에게 피드백을 받는 커뮤니티입니다.
+치료사 대상 주간 인터뷰에서 나온 두 가지 요구("치료 자료를 모아 볼 곳이 없다", "초보 치료사가 물어볼 곳이 없다")에서 시작했습니다.
 
----
+| 항목 | 내용 |
+|---|---|
+| 기간 | 2026.01 ~ 현재 (운영 중) |
+| 팀 | 7명 — 백엔드 2 · 프론트 1 · 클라우드 2 · 디자인 1 · PM 1 |
+| 내 역할 | 백엔드 — **검색, 실시간 알림(SSE), 도메인 의존 구조 정리, 팔로우 · 쪽지** |
+| 사용자 규모 | 가입 74명, MAU 29명 (인프라는 타겟 10,000명 기준으로 설계) |
 
-## 기술 스택
+### 주요 기능
 
-| 분류 | 기술 |
-|------|------|
-| Framework | Spring Boot 3.5.10, Spring Security, Spring Data JPA, Spring Data Redis, Spring Retry |
-| Language | Java 17 (Gradle) |
-| Database | PostgreSQL 16 + pg_trgm(GIN) + pgvector(HNSW), H2 (테스트, PostgreSQL 호환 모드) |
-| Cache | Redis 7 (Lettuce), Caffeine (임베딩 쿼리 LRU) |
-| Auth | JWT HS256 — Access 30분 / Refresh 14일 (opaque + SHA-256 해시, HttpOnly Cookie, Family Rotation) |
-| AI | Spring AI 1.0.0 + OpenAI `text-embedding-3-small` (검색), Gemini `gemini-2.5-flash` · `gemini-embedding-001` (RAG · 자동댓글) |
-| Migration | Flyway V1–V52 |
-| File Storage | AWS S3 + presigned URL (prod) / Local FileSystem (dev), PDFBox (문서 추출) |
-| Observability | Actuator + Micrometer/Prometheus, Sentry, 검색 접근 전용 JSON 로그 (AOP) |
-| API Docs | springdoc-openapi 2.8.5 (Swagger UI) |
-| CI/CD | GitHub Actions (OIDC) → ECR → EC2 SSM 무중단 배포 |
+- **게시글**: 일반 글(COMMUNITY) · 자료 글(RESOURCE) · 고민 카드(CONCERN_CARD), 이미지 · 영상 · 첨부파일
+- **공개 범위**: 전체 공개 / 치료사 공개 / 팔로워 공개 / 인증 팔로워 공개
+- **검색**: 키워드 검색(pg_trgm) ↔ 의미 검색(pgvector)을 설정값으로 전환
+- **소통**: 대댓글, 반응 3종, 스크랩, 팔로우, 1:1 쪽지, 실시간 알림 10종
+- **치료사 인증**: 면허 제출 → 관리자 심사 → 승인/반려
+- **AI**: 지식베이스(RAG) 기반 AI 자동 댓글 초안 + 관리자 검수
 
 ---
 
+## 2. 전체 아키텍처
 
-### 요청 처리 흐름
+```mermaid
+flowchart LR
+    Client[Web / Mobile]
 
-1. **인증** — `JwtAuthenticationFilter`(OncePerRequestFilter)가 `Authorization: Bearer` 토큰을 검증합니다. 매 요청마다 유저를 조회하는 핫패스이므로 **Null 캐시 → Redis(`user:{userId}`) → DB** 순서의 Cache-Aside로 DB 부하를 차단합니다. SSE 구독(`/notifications/subscribe`)은 EventSource가 커스텀 헤더를 못 붙이는 제약 때문에 `?token=` 쿼리 파라미터도 허용합니다.
-2. **인가** — 역할별 접근 규칙을 메서드 애노테이션이 아닌 `SecurityConfig` 필터체인 한 곳에서 중앙 관리합니다. 역할 체계는 `USER / THERAPIST / ADMIN`이며, 구인공고 목록 등 일부는 비회원에게도 공개됩니다.
-3. **처리** — Controller → Service(`@Transactional`) → Repository → PostgreSQL. 응답은 `ApiResponse.success(data)`, 오류는 `CustomException(ErrorCode)` → `GlobalExceptionHandler`(ErrorCode 53종, 5xx는 Sentry 전송)로 일원화됩니다.
-4. **부수효과** — 알림·분석·검색 임베딩·AI 댓글은 모두 `@TransactionalEventListener(AFTER_COMMIT)` + `@Async` 이벤트로 분리되어, 본 트랜잭션 롤백 시 실행되지 않고 요청 스레드를 블로킹하지 않습니다.
+    subgraph EC2["AWS EC2"]
+        API["API 서버<br/>Spring Boot (Tomcat)<br/>18개 도메인 모놀리식"]
+        SSE["SSE 서버<br/>Spring WebFlux (Netty)<br/>알림 전송 전용"]
+    end
 
-### 이벤트 기반 비동기 구조 — 전용 스레드풀 5개
+    PG[("PostgreSQL 16<br/>pg_trgm · pgvector")]
+    Redis[("Redis 7<br/>캐시 · Pub/Sub")]
+    S3[(AWS S3)]
+    OpenAI[OpenAI Embedding]
+    Gemini[Gemini]
 
-게시글 작성 1건이 `EmbeddingEvent`(검색 임베딩) · `PostCreatedEvent`(AI 자동댓글) · `UserEventPayload`(행동 분석) 를 동시에 발행합니다. 도메인 간 결합을 이벤트로 끊고, 작업 성격별로 스레드풀을 격리해 한 기능의 지연이 다른 기능을 침범하지 않게 했습니다.
+    Client -- REST --> API
+    Client -- "SSE 구독" --> SSE
+    API --> PG
+    API --> Redis
+    API -- "알림 발행<br/>sse:notifications:{userId}" --> Redis
+    Redis -- "사용자별 채널 구독" --> SSE
+    API --> S3
+    API --> OpenAI
+    API --> Gemini
+```
 
-| Executor | core/max/queue | 담당 | 거부 정책 |
-|---|---|---|---|
-| `notificationExecutor` | 2 / 4 / 100 | SSE 알림 발송 | LoggingCallerRunsPolicy |
-| `analyticsExecutor` | 2 / 8 / 500 | user_events 적재 | LoggingCallerRunsPolicy |
-| `embeddingExecutor` | 2 / 4 / 50 | 검색 임베딩 생성 | CallerRunsPolicy |
-| `aiCommentExecutor` | 1 / 2 / 50 | AI 자동댓글 생성 | CallerRunsPolicy |
-| `knowledgeIngestionExecutor` | 1 / 2 / 20 | 지식문서 인제스션 | CallerRunsPolicy |
-
-`LoggingCallerRunsPolicy`는 표준 CallerRunsPolicy가 조용히 발동되는 문제를 보완해, 큐 포화 시 warn 로그와 Micrometer 카운터(`async.executor.caller_runs{executor}`)를 남깁니다.
-
-### 모듈 구성
-
-- **backend** — 메인 모놀리스 (Spring MVC)
-- **sse-server** — WebFlux + Redis pub/sub 기반 SSE 전용 서브모듈. 알림 서버의 수평 확장을 대비한 모듈로, 현재 프로덕션 알림은 모놀리스 인-프로세스 SSE로 동작합니다.
+- **API 서버**는 하나의 Spring Boot 모놀리식입니다. 18개 도메인이 패키지로 나뉘어 있고, 도메인 사이 호출 규칙을 정해 두었습니다([4장](#4-도메인-구성과-의존-규칙)).
+- **SSE 서버**는 알림 전송만 담당하는 WebFlux(Netty) 서버입니다. API 서버가 Redis에 알림을 발행하면 SSE 서버가 사용자별 채널을 구독해 브라우저로 내려보냅니다([5-3](#5-3-실시간-알림과-sse-서버-분리--6268oom--20000-연결)).
+  SSE 서버는 별도 배포 단위로 관리하고, 이 저장소에는 API 서버 쪽 발행 코드와 Redis 장애 시 쓰는 로컬 SSE 폴백 코드가 들어 있습니다.
+- **PostgreSQL** 하나로 관계형 데이터, 키워드 검색 인덱스(GIN), 벡터 검색 인덱스(HNSW)를 모두 처리합니다. 별도 검색 엔진은 두지 않았습니다.
 
 ---
 
-## 도메인 모듈
+## 3. 요청 하나가 처리되는 흐름
+
+"게시글에 스크랩을 누른다"는 요청을 예로 들면 다음 순서로 처리됩니다.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant C as Client
+    participant F as JwtAuthenticationFilter
+    participant S as ScrapService
+    participant P as PostVisibilityAccessPolicy
+    participant L as PostPopularityEventListener
+    participant N as NotificationEventListener
+    participant R as Redis
+
+    C->>F: POST /posts/{id}/scrap (Bearer 토큰)
+    F->>F: 토큰 검증, 유저 조회 (Redis 캐시 → DB)
+    F->>S: addScrap()
+    Note over S: @Transactional 시작
+    S->>P: checkAccess() 공개 범위 확인
+    S->>S: 스크랩 저장
+    S-->>L: PopularityRecalculationEvent (동기)
+    L->>L: 인기도 점수 재계산 (같은 트랜잭션)
+    S-->>N: NotificationEvent
+    Note over S: 커밋
+    N->>N: AFTER_COMMIT · @Async<br/>알림 DB 저장
+    N->>R: 수신자 채널로 발행
+```
+
+1. **인증** — `JwtAuthenticationFilter`가 Access Token을 검증합니다. 매 요청마다 실행되는 경로라 유저 정보는 Redis 캐시(`user:{id}`)를 먼저 보고 없을 때만 DB를 조회합니다.
+2. **인가** — 역할(USER / THERAPIST / ADMIN)별 접근 규칙은 메서드마다 애노테이션을 붙이지 않고 `SecurityConfig` 한 곳에서 관리합니다.
+3. **비즈니스 로직** — Controller → Service(`@Transactional`) → Repository. 응답은 `ApiResponse.success(data)`, 오류는 `CustomException(ErrorCode)` → `GlobalExceptionHandler`로 형식을 통일했습니다.
+4. **부수 작업** — 성격에 따라 두 가지로 나눴습니다.
+   - **같이 성공하고 같이 실패해야 하는 작업**(인기도 재계산)은 동기 `@EventListener`로 같은 트랜잭션 안에서 처리합니다.
+   - **본 작업과 분리해도 되는 작업**(알림, 검색 임베딩, 행동 로그, AI 댓글)은 `@TransactionalEventListener(AFTER_COMMIT)` + `@Async`로 커밋 이후 별도 스레드풀에서 처리합니다. 본 작업이 롤백되면 실행되지 않고, 요청 스레드를 붙잡지 않습니다.
+
+비동기 작업은 기능별로 스레드풀을 나눠, 한 기능이 밀려도 다른 기능에 영향이 가지 않게 했습니다.
+
+| Executor | core / max / queue | 담당 |
+|---|---|---|
+| `notificationExecutor` | 2 / 4 / 100 | 알림 저장 · 발행 |
+| `analyticsExecutor` | 2 / 8 / 500 | 사용자 행동 로그 적재 |
+| `embeddingExecutor` | 2 / 4 / 50 | 게시글 검색 임베딩 생성 |
+| `aiCommentExecutor` | 1 / 2 / 50 | AI 자동 댓글 생성 |
+| `knowledgeIngestionExecutor` | 1 / 2 / 20 | 지식 문서 인제스션 |
+
+---
+
+## 4. 도메인 구성과 의존 규칙
 
 base package: `com.therapyCommunity_Vol1.backend`
 
-| 도메인 | 패키지 | 설명 |
-|--------|--------|------|
-| auth | `auth/` | 회원가입 · 로그인 · 로그아웃 · JWT 갱신 (Refresh Token Family Rotation) |
-| user | `user/` | 프로필, 역할 관리 (USER / THERAPIST / ADMIN) |
-| post | `post/` | 게시글 (COMMUNITY / RESOURCE / CONCERN_CARD), 이미지·영상·첨부, 검색 전략, 피드 |
-| comment | `comment/` | 대댓글 (자기참조 1-depth), soft delete, 스레드 조립 |
-| reaction | `reaction/` | 게시글·댓글 공통 반응 3종 (LIKE / CURIOUS / USEFUL), enum 확장형 설계 |
-| scrap | `scrap/` | 게시글 북마크 |
-| follow | `follow/` | 치료사 팔로우, 팔로워 전용 가시성 정책, Facade로 순환의존 해결 |
-| message | `message/` | 1:1 쪽지 + 관리자 broadcast, 양방향 독립 soft delete |
-| notification | `notification/` | SSE 실시간 알림 10종, Last-Event-ID 유실 복구 |
-| jobpost | `jobpost/` | 구인공고, 마감일 방향성 커서 피드, 상시모집 sentinel |
-| autocomment | `autocomment/` | Gemini RAG 기반 AI 자동댓글, 관리자 검수(승인/거절) 워크플로 |
-| knowledge | `knowledge/` | 지식베이스 — PDF/텍스트 추출 → 청킹 → 벡터 임베딩 (RAG 원천) |
-| analytics | `analytics/` | user_events 월별 파티셔닝, 시간별 롤업, 치료사 전문성 통계 집계 |
-| therapist | `therapist/` | 치료사 면허 인증 워크플로 (PENDING → APPROVED / REJECTED → 재신청) |
-| admin | `admin/` | 인증 심사, AI 댓글 검수·토글, 임베딩 백필, 지식문서 관리 |
-| application | `application/` | MyPage Facade (user + post + comment + follow 집계) |
-| file | `file/` | FileStorageService 추상화 — S3(prod) / Local(dev) 자동 전환, presigned URL |
-| meta | `meta/` | 홈, 약관 |
-| global | `global/` | Security, 캐시, 예외, 이벤트, 스레드풀, Feature Flag, BaseEntity, ApiResponse |
+| 도메인 | 설명 |
+|---|---|
+| `auth` | 회원가입 · 로그인 · JWT 재발급 (Refresh Token Family Rotation) |
+| `user` | 프로필, 역할 (USER / THERAPIST / ADMIN) |
+| `therapist` | 치료사 면허 인증 신청 · 심사 |
+| `post` | 게시글, 미디어 업로드, 피드, **검색 전략** |
+| `comment` | 대댓글 (최대 depth 2), soft delete |
+| `reaction` | 게시글 · 댓글 반응 |
+| `scrap` | 게시글 북마크 |
+| `follow` | 치료사 팔로우, 팔로워 전용 공개 범위 |
+| `message` | 1:1 쪽지, 관리자 전체 발송 |
+| `notification` | 알림 저장 · 조회, SSE 구독, Redis 발행 |
+| `jobpost` | 구인공고 |
+| `autocomment` | AI 자동 댓글 + 관리자 검수 |
+| `knowledge` | 지식베이스 (문서 추출 → 청킹 → 임베딩) |
+| `analytics` | 행동 로그 월별 파티셔닝, 통계 집계 |
+| `admin` | 인증 심사, AI 댓글 검수, 임베딩 백필 |
+| `application` | 마이페이지 Facade (여러 도메인 조회 집계) |
+| `file` | 파일 저장소 추상화 (S3 / Local) |
+| `meta` | 홈, 약관 |
+| `global` | 보안, 캐시, 예외, 스레드풀, 공통 응답 |
+
+### 도메인끼리 호출하는 규칙
+
+도메인 경계를 지키기 위해 **다른 도메인의 Repository는 직접 주입하지 않고, 반드시 그 도메인의 Service를 거치도록** 했습니다. 그다음 도메인 사이 호출을 상황별로 네 가지로 나눴습니다.
+
+| 상황 | 방법 | 예시 |
+|---|---|---|
+| 결과가 바로 필요한 조회 · 검증 | **Service 직접 호출** (42곳, 약 78%) | 게시글 조회 시 팔로우 여부 확인 |
+| 사용자 행동 하나가 여러 도메인을 묶어서 움직임 | **Facade** | `FollowFacade`(언팔로우 + 스크랩 정리), `MyPageFacade` |
+| 주 작업 뒤에 따라오는 공통 부수 작업 | **동기 도메인 이벤트** | `PopularityRecalculationEvent` |
+| 무겁고, 트랜잭션을 분리해도 되는 작업 | **비동기 이벤트 + 전용 스레드풀** | 알림, 임베딩, AI 댓글, 행동 로그 |
+
+이 규칙은 문서로 정리해 팀에 공유했고, 팀원들이 쓰는 Claude Code가 따르도록 프로젝트 `CLAUDE.md`에도 넣었습니다. 이후 도메인 순환 참조는 다시 생기지 않았습니다.
 
 ---
 
-## 핵심 기능 상세
+## 5. 내가 구현한 것 (김영준)
 
-### 검색 — 전략 패턴으로 GIN ↔ pgvector 무중단 전환
+### 5-1. 키워드 / 의미 검색 — 314ms → 0.3ms
 
-`PostSearchStrategy` 인터페이스 아래 두 구현체를 두고, `app.search.strategy` 프로퍼티 하나로 전환합니다.
+> 20만 건 데이터, 3~4글자 키워드 기준 실험
 
-- **`GinTrigramSearchStrategy`** (기본) — PostgreSQL `pg_trgm` + GIN 인덱스. `word_similarity()` / `<%` 연산자로 오타에 강한 글자 유사도 검색. `SET LOCAL`로 threshold(0.1)를 트랜잭션 스코프에만 적용해 전역 오염을 방지합니다.
-- **`PgVectorSearchStrategy`** — OpenAI `text-embedding-3-small`(1536차원) + pgvector HNSW 인덱스. "화남"으로 검색해도 "분노 감정" 글을 찾는 의미 기반 검색. `SET LOCAL hnsw.ef_search = 100`으로 recall을 튜닝하고, 첫 페이지 결과가 3건 미만이면 min-score를 0.2로 완화해 재검색하는 폴백을 갖췄습니다.
+#### 문제
 
-두 전략 모두 `SearchResultAssembler`에 조립을 위임합니다. native SQL로 ID+score만 조회한 뒤 작성자 fetch join으로 재조회하는 **2단계 fetch**로, JOIN 시 스코어 정렬이 깨지는 문제와 N+1을 동시에 해결했습니다.
+초기 검색은 `LIKE '%검색어%'`였습니다. 앞에 `%`가 붙으면 B-Tree 인덱스를 쓰지 못해 전체 테이블을 훑었고(Seq Scan), 글자가 그대로 들어 있는 글만 찾을 수 있어 "화남"으로 "분노 감정" 글을 찾는 식의 검색은 불가능했습니다.
 
-**임베딩 파이프라인**: 게시글 생성/수정 → `AFTER_COMMIT` 이벤트 → Spring AI로 임베딩 생성 → native UPDATE. 검색어는 반복되지만 게시글 본문은 고유하므로, Caffeine 캐시(500건, 1시간)를 **검색어 전용**으로만 사용해 캐시 오염을 막았습니다. 실패 건은 `embedding_failed_at`으로 마킹하고 관리자 백필 API(`/admin/embeddings/backfill`)가 OpenAI rate limit(~10req/s)을 지키며 재처리합니다.
+#### 해결 — 검색 방식을 전략 패턴으로 분리
 
-### AI 자동댓글 — Gemini RAG 파이프라인
+```mermaid
+classDiagram
+    class PostSearchStrategy {
+        <<interface>>
+        search(condition, lastScore, lastId, size, canViewPrivate)
+    }
+    class GinTrigramSearchStrategy {
+        pg_trgm + GIN
+        word_similarity 정렬
+    }
+    class PgVectorSearchStrategy {
+        OpenAI 임베딩 1536차원
+        pgvector HNSW
+    }
+    class SearchResultAssembler {
+        ID·점수 → 게시글 조립
+        PRIVATE 미리보기 마스킹
+    }
+    PostSearchStrategy <|.. GinTrigramSearchStrategy
+    PostSearchStrategy <|.. PgVectorSearchStrategy
+    GinTrigramSearchStrategy --> SearchResultAssembler
+    PgVectorSearchStrategy --> SearchResultAssembler
+```
 
-게시글 작성 시 `requestAutoComment=true`면 `post_ai_comment_jobs`에 job을 적재하고, `AFTER_COMMIT` 이벤트 + 60초 폴링 스케줄러가 이중으로 처리합니다.
+`app.search.strategy` 설정값 하나로 구현체가 바뀝니다(`@ConditionalOnProperty`). 호출하는 `PostService`는 어떤 검색이 동작하는지 모릅니다.
 
-1. 게시글 본문 → Gemini 임베딩(`gemini-embedding-001`, 3072차원)
-2. 지식베이스에서 치료영역 우선 코사인 유사도 검색 (topK 5)
-3. 최상위 score ≥ 0.3이면 **RAG 모드**(근거 청크 포함), 미만이면 **FALLBACK 모드**(일반 조언)
-4. `gemini-2.5-flash`로 댓글 초안 생성 → `PENDING_REVIEW` 저장
-5. 관리자가 승인하면 시스템 AI 계정("Melonne AI")으로 실제 댓글 등록 + 알림 발행
+**① 키워드 검색 — `GinTrigramSearchStrategy` (기본값)**
 
-429/5xx/timeout은 **1분 → 5분 → 30분 지수 백오프**로 최대 4회 재시도하고, 4xx는 즉시 실패 처리합니다. 기능 on/off는 `feature_flags` 테이블 기반 런타임 토글이라 **재배포 없이** 관리자 API로 제어됩니다.
+- 문자열을 3글자씩 쪼갠 trigram에 **GIN 인덱스**를 걸어, 부분 문자열 검색에서도 인덱스를 탑니다.
+- 후보는 `:keyword <% search_text`(word_similarity) **OR** `ILIKE`로 모으고, 둘 다 같은 GIN 인덱스를 써서 BitmapOr로 합칩니다.
+- 정렬은 `word_similarity()` 점수 순입니다. 긴 본문에서 `similarity()`는 점수가 낮게 나와서 `word_similarity()`로 바꿨습니다.
+- 임계값은 `SET LOCAL pg_trgm.word_similarity_threshold = 0.1`로 **해당 트랜잭션 안에서만** 바꿔, 다른 쿼리에 영향을 주지 않습니다.
+- `LOWER()`로 컬럼을 감싸면 GIN 인덱스를 못 타는 문제를 발견해, 소문자로 미리 저장한 `search_text` 컬럼을 검색합니다.
 
-### 지식베이스 — RAG의 원천 데이터
+**② 의미 검색 — `PgVectorSearchStrategy`**
 
-관리자가 PDF/TXT/MD/HTML 문서를 업로드하면 SHA-256 체크섬으로 중복을 차단하고, 비동기 인제스션 파이프라인이 **추출(PDFBox) → 슬라이딩 윈도우 청킹(1000자, overlap 200) → 청크별 Gemini 임베딩 → pgvector 저장**을 수행합니다. 재처리 시 기존 청크를 삭제 후 재생성하는 멱등 설계이며, 실패 문서는 수동 retry 엔드포인트로 재인입할 수 있습니다.
+- 게시글 본문과 검색어를 Spring AI로 OpenAI `text-embedding-3-small`(1536차원) 벡터로 만들고, pgvector **HNSW 인덱스**로 코사인 거리가 가까운 글을 찾습니다.
+- 첫 페이지 결과가 3건 미만이면 최소 유사도를 0.2로 낮춰 한 번 더 찾습니다. 이때는 다음 페이지 커서가 어긋나므로 `hasNext=false`로 응답합니다.
+- `ORDER BY score DESC`처럼 별칭으로 정렬하면 플래너가 HNSW 인덱스를 쓰지 않아, `ORDER BY embedding <=> :query`로 연산자를 직접 쓰도록 바꿨습니다.
 
-Gemini 임베딩은 3072차원이라 pgvector 인덱스(2000차원 제한)를 걸 수 없어, MVP 규모에서는 **의도적으로 sequential scan을 허용**했습니다 — 검색용 OpenAI 1536차원 + HNSW와 대비되는 트레이드오프 결정입니다.
+**공통 — 2단계 조회 (`SearchResultAssembler`)**
 
-### 실시간 알림 — SSE
+1. native SQL로 `(id, score)`만 정렬해서 가져오고
+2. 그 ID로 작성자까지 fetch join해서 다시 조회합니다.
 
-- **다중 탭 지원**: `ConcurrentHashMap<userId, ConcurrentHashMap<emitterId, SseEmitter>>` 중첩 구조로 사용자당 최대 5개 연결을 유지하고, 초과 시 가장 오래된 연결을 정리합니다.
-- **유실 복구**: 이벤트를 사용자별 큐(최대 50건, TTL 30분)에 캐싱하고, 재연결 시 `Last-Event-ID` 헤더 기준으로 누락분을 재전송합니다.
-- **전송 보장**: 알림 저장은 `REQUIRES_NEW` + `@Retryable`(3회, 500ms 백오프)로 처리하고, 30초 하트비트로 죽은 연결을 감지합니다.
-- 알림 10종: 댓글/대댓글, 게시글·댓글 반응, 스크랩, 인증 신청/승인/반려, 팔로우, 쪽지.
+처음부터 JOIN하면 점수 정렬이 깨지고 N+1이 생겨서 이렇게 나눴습니다. 페이지네이션은 `(lastScore, lastId)` 커서 방식이고, `size + 1`건을 조회해 count 쿼리 없이 다음 페이지 여부를 판단합니다.
+
+**임베딩 생성 파이프라인**
+
+```
+게시글 생성/수정 → 커밋 → EmbeddingEvent (AFTER_COMMIT, @Async)
+  → Spring AI 임베딩 생성 → native UPDATE로 벡터 저장
+  → 실패 시 embedding_failed_at 기록 → 관리자 백필 API가 rate limit을 지키며 재처리
+```
+
+검색어는 같은 단어가 반복되지만 게시글 본문은 한 번만 쓰입니다. 그래서 Caffeine 캐시(500건, 1시간)는 **검색어 임베딩에만** 쓰고, 본문 임베딩은 캐시를 거치지 않게 메서드를 나눴습니다(`embed()` / `embedWithoutCache()`).
+
+#### 트레이드오프
+
+Elasticsearch를 새로 두지 않고 **기존 PostgreSQL 확장(pg_trgm, pgvector)**으로 해결했습니다. 검색 서버를 하나 더 운영하는 비용과, 백엔드 2명이라는 개발 인원을 고려했습니다. 대신 형태소 분석 같은 검색 엔진 기능은 포기했습니다.
+
+#### 성과
+
+- 키워드 검색 응답 **314ms → 0.3ms** (20만 건, 3~4글자 키워드)
+- 의미 검색 지원, 설정값으로 두 방식 전환
+- **추가 서버 0대**
+- 검색 요청마다 키워드 · 결과 수 · 응답 시간 · 결과 0건 여부를 JSON 로그로 남겨(`SearchAccessLogger`, AOP), 의미 검색으로 넘어갈 기준(데이터 1,000건 이상 + 결과 0건 비율 15% 초과)을 데이터로 판단할 수 있게 했습니다.
+
+📄 관련 문서: [`docs/검색/`](docs/검색) — 단계별 개선 리포트 7편
+
+---
+
+### 5-2. 도메인 순환 참조 제거 — Facade + 도메인 이벤트
+
+#### 문제
+
+팔로우 기능을 추가하면서 서버가 뜨지 않았습니다(`BeanCurrentlyInCreationException`). 세 서비스가 서로를 생성자 주입하면서 고리가 생겼기 때문입니다.
+
+```mermaid
+flowchart LR
+    Post["PostService<br/>(PostVisibilityAccessPolicy)"] -- "① 비밀글 열람 권한 확인<br/>팔로우했나?" --> Follow[FollowService]
+    Follow -- "② 언팔로우하면<br/>그 작성자 글 스크랩 취소" --> Scrap[ScrapService]
+    Scrap -- "③ 스크랩 수가 바뀌면<br/>인기도 재계산" --> Post
+```
+
+화살표 하나만 끊어도 순환은 풀리지만, 세 화살표의 성격이 달라 **각각 다르게 처리**했습니다.
+
+#### 해결
+
+| 화살표 | 성격 | 처리 |
+|---|---|---|
+| ① Post → Follow | 결과가 바로 필요한 검증 | **그대로 둠** (직접 호출) |
+| ② Follow → Scrap | 하나의 사용자 행동이 두 도메인을 묶어서 움직임 | **Facade로 이동** |
+| ③ Scrap → Post | 주 작업 뒤에 따라오는 부수 작업 | **도메인 이벤트로 전환** |
+
+**② Facade — 여러 도메인을 하나의 흐름으로 묶는 작업**
+
+"언팔로우 + 스크랩 정리"를 `FollowService` 안에 두면 FollowService가 ScrapService를 알아야 합니다. 두 서비스 위에 Facade를 두고, Facade가 순서대로 부르도록 했습니다. Facade는 아무도 주입받지 않으므로 새 순환이 생기지 않습니다.
+
+```java
+@Service
+@RequiredArgsConstructor
+public class FollowFacade {
+    private final FollowService followService;
+    private final ScrapService scrapService;
+
+    @Transactional
+    public FollowStatusResponse unfollow(Long currentUserId, Long targetUserId) {
+        FollowStatusResponse response = followService.unfollow(currentUserId, targetUserId);
+        scrapService.deleteScrapsByUnfollow(currentUserId, targetUserId);
+        return response;
+    }
+}
+```
+
+**③ 도메인 이벤트 — 주 작업 뒤에 따라오는 부수 작업**
+
+스크랩과 반응은 저장이 주 작업이고, 인기도 재계산은 그 뒤에 따라오는 일입니다. 스크랩 쪽은 재계산 결과를 받아 쓸 필요가 없으니 "바뀌었다"는 이벤트만 발행하고, 재계산은 게시글 쪽 리스너가 맡습니다.
+
+```java
+// ScrapService, PostReactionService — PostService를 주입받지 않음
+scrapRepository.save(scrap);
+eventPublisher.publishEvent(new PopularityRecalculationEvent(postId));
+
+// post 도메인
+@Component
+public class PostPopularityEventListener {
+    @EventListener   // 동기 — 같은 스레드, 같은 트랜잭션
+    public void onPopularityRecalculation(PopularityRecalculationEvent event) {
+        therapyPostRepository.recalculatePopularityScore(event.postId());
+    }
+}
+```
+
+**왜 동기 이벤트인가**
+
+스프링 이벤트는 기본이 동기입니다. `publishEvent()`가 리스너를 같은 스레드에서 바로 호출하므로 리스너는 호출한 쪽 트랜잭션 안에서 실행됩니다. 재계산이 실패하면 스크랩 저장도 함께 롤백돼 **스크랩 수와 인기도 점수가 어긋나지 않습니다**. 코드상 의존만 끊고, 실행과 트랜잭션은 그대로 묶어 둔 구조입니다.
+
+> 인기도 점수: `반응 수 × 30 + 스크랩 수 × 20 + 작성 시각(epoch초) / 8640`
+> 정수(Long)로 계산해 인기순 커서 페이지네이션의 동등 비교에서 부동소수점 오차가 생기지 않게 했습니다.
+
+#### 트레이드오프
+
+이벤트는 호출 흐름이 코드에 드러나지 않습니다. `ScrapService`만 읽어서는 "다음에 인기도가 재계산된다"는 걸 알 수 없고, 리스너를 따로 찾아봐야 합니다. 그래서 이벤트는 **순환이 생기는 지점과 공통 후처리에만** 쓰고, 나머지 도메인 간 호출 42곳(약 78%)은 직접 호출로 유지했습니다.
+
+#### 성과
+
+- 도메인 간 순환 참조 **0건**
+- 의존 규칙([4장](#도메인끼리-호출하는-규칙))을 팀 컨벤션과 `CLAUDE.md`로 공유 → 이후 순환 재발 0건
+- 반응 · 스크랩 수와 게시글 인기도 점수 정합성 유지
+
+---
+
+### 5-3. 실시간 알림과 SSE 서버 분리 — 6,268(OOM) → 20,000 연결
+
+> t3.small, 힙 768MB, Tomcat과 Netty를 같은 조건으로 직접 설계한 부하 테스트
+
+#### 알림이 만들어지는 흐름
+
+```mermaid
+flowchart TB
+    A["댓글 · 반응 · 스크랩 · 팔로우 · 쪽지 · 인증 결과"] -->|"publishEvent(NotificationEvent)"| B
+    B["NotificationEventListener<br/>AFTER_COMMIT + @Async(notificationExecutor)"]
+    B --> C["NotificationService.createNotifications()<br/>DB 저장 · REQUIRES_NEW · @Retryable 3회"]
+    C --> D{"Redis 발행 성공?"}
+    D -- 예 --> E["RedisNotificationPublisher<br/>sse:notifications:{receiverId}"]
+    E --> F["SSE 서버 (Netty)<br/>사용자별 채널 구독 → 브라우저 전송"]
+    D -- "아니오 (Redis 장애)" --> G["로컬 SseEmitter로 직접 전송 (폴백)"]
+```
+
+- **커밋 이후에만 발송** — `@TransactionalEventListener(AFTER_COMMIT)`라서 댓글 저장이 롤백되면 알림도 나가지 않습니다.
+- **본 요청과 분리** — `@Async` 전용 스레드풀에서 처리해, 알림이 느려도 댓글 작성 응답은 기다리지 않습니다.
+- **저장은 독립 트랜잭션** — 알림 저장은 `REQUIRES_NEW` + `@Retryable`(3회, 500ms 간격)로 처리하고, 실패 원인별로 Micrometer 카운터(`notification.failure{cause}`)를 남깁니다.
+- **사용자별 채널** — 수신자마다 `sse:notifications:{userId}` 채널로 발행해, SSE 서버는 자기에게 연결된 사용자의 채널만 구독합니다.
+- **Redis 장애 대비** — 발행이 실패하면 API 서버의 로컬 `SseEmitter`로 직접 보냅니다. `notification.redis-pubsub.enabled=false`면 Pub/Sub 빈이 만들어지지 않고 로컬 방식으로만 동작합니다.
+
+로컬 SSE(`SseEmitterRepository`)는 `userId → (emitterId → SseEmitter)` 중첩 `ConcurrentHashMap`으로 한 사용자의 여러 탭(최대 5개)을 지원하고, 30초 하트비트로 끊긴 연결을 정리합니다. 최근 알림 50건을 캐시해 두고 재연결 시 `Last-Event-ID` 이후 것을 다시 보냅니다.
+
+#### 문제 — Tomcat에서 SSE 연결이 메모리를 너무 많이 씀
+
+SSE는 연결을 몇 시간씩 열어 둡니다. Tomcat(`SseEmitter`)에서는 연결이 살아 있는 동안 서블릿 스펙상 Request 객체와 그에 딸린 버퍼를 버릴 수 없어, **연결당 힙을 약 103KB** 차지했습니다. 부하 테스트에서 **6,268 연결에 OOM**으로 서버가 죽었습니다.
+
+#### 해결 — SSE 전송 계층만 Netty로 분리
+
+SSE 전송만 WebFlux(Netty) 서버로 떼어냈습니다. Netty는 요청을 파싱한 뒤 버퍼를 바로 풀에 반납하므로 **연결당 힙이 약 27KB**로 줄었습니다.
+
+| 항목 | Tomcat (`SseEmitter`) | Netty (WebFlux) |
+|---|---|---|
+| 최대 동시 연결 | **6,268에서 OOM** | **20,000 유지, 실패 0건** |
+| 연결당 힙 증가분 | 약 103KB | 약 27KB |
+| 부하 시 스레드 수 | 219 | 19 |
+
+> 측정 환경: AWS EC2 t3.small(2 vCPU / 2GB), 힙 `-Xmx768m`(두 서버 동일), JDK 17, G1 GC.
+> 실제 운영 트래픽에서 난 장애가 아니라, 타겟 사용자 규모를 기준으로 직접 설계한 부하 테스트에서 확인한 결과입니다.
+
+스레드 수(219 → 19)는 스레드 모델 차이(요청당 스레드 vs 이벤트 루프)에서, 메모리(103KB → 27KB)는 연결을 유지하는 동안 객체를 들고 있는 방식의 차이에서 나온 결과입니다.
+
+#### 트레이드오프
+
+API 서버 전체를 WebFlux로 바꾸지 않고 **SSE만 분리**했습니다. 전체를 바꾸려면 JPA(블로킹 I/O)를 R2DBC로 바꾸거나 블로킹 호출을 별도 스레드로 빼야 해서 18개 도메인을 거의 다 고쳐야 했습니다. 기존 JPA 코드는 그대로 두는 대신 **서버 1대가 늘고, Redis를 거치는 구조**를 감수했습니다.
+
+#### 성과
+
+- 동시 연결 **6,268(OOM) → 20,000, 실패 0건** (약 3.2배)
+- 연결당 힙 **74% 감소**, 부하 시 스레드 **219 → 19**
+
+---
+
+### 5-4. 팔로우와 게시글 공개 범위
+
+치료사만 팔로우 대상이 될 수 있고, 게시글마다 공개 범위를 고를 수 있습니다. 공개 범위 판단은 `PostVisibilityAccessPolicy` 한 곳에 모아, 게시글 조회 · 반응 · 스크랩 · 댓글이 모두 같은 규칙을 씁니다.
+
+| 공개 범위 | 볼 수 있는 사람 | 목록 · 검색 노출 |
+|---|---|---|
+| `PUBLIC` | 모두 | O |
+| `PRIVATE` | 치료사 이상 | O — 일반 사용자에게는 미리보기를 가리고 `accessLocked=true`로 표시 |
+| `FOLLOWERS_ONLY` | 작성자를 팔로우한 사람 | 팔로잉 피드에서만 |
+| `VERIFIED_FOLLOWERS_ONLY` | 팔로우한 **치료사** | 팔로잉 피드에서만 |
+
+- 작성자 본인은 항상 볼 수 있습니다.
+- 관리자도 팔로워 공개 글은 팔로우해야 볼 수 있게 해 규칙을 단순하게 유지했습니다. 관리 목적의 접근이 필요하면 별도 관리자 API로 분리하기로 했습니다.
+- 언팔로우하면 그 작성자 글에 걸어 둔 스크랩을 함께 정리합니다(`FollowFacade`, [5-2](#5-2-도메인-순환-참조-제거--facade--도메인-이벤트)).
+- 팔로우하면 대상에게 알림이 갑니다.
+
+---
+
+### 5-5. 1:1 쪽지
+
+- **양쪽이 따로 지우는 soft delete** — `deleted_by_sender` / `deleted_by_receiver` 플래그를 두어, 한쪽이 지워도 상대 보관함에는 남습니다. 둘 다 지우면 `deleted_at`이 채워져 정리 대상이 됩니다.
+- **받은함 · 보낸함 · 안 읽은 쪽지** 조회마다 조건부 partial index를 걸어 지워진 행을 스캔에서 뺐습니다.
+- 자기 자신에게 보내는 쪽지는 애플리케이션 검증과 DB `CHECK (sender_id != receiver_id)` 제약으로 두 번 막습니다.
+- **관리자 전체 발송** — 같은 발송 건을 `broadcast_id`(UUID)로 묶어 추적합니다.
+- 쪽지를 받으면 `NEW_MESSAGE` 알림이 실시간으로 갑니다.
+
+---
+
+## 6. 팀이 함께 만든 기능
+
+아래 기능은 다른 백엔드 팀원과 함께 만들었거나 팀원이 주로 담당했습니다. 구조를 이해하는 데 필요한 만큼만 정리합니다.
 
 ### 인증 — JWT + Refresh Token Family Rotation
 
-- **Access Token**: JWT HS256, 30분, 응답 body 전달.
-- **Refresh Token**: JWT가 아닌 **opaque 토큰**(SecureRandom 48바이트). DB에는 SHA-256 해시만 저장하고, 원본은 HttpOnly Secure 쿠키(`path=/api/v1/auth`)로만 전달됩니다.
-- **탈취 감지**: 같은 기기/세션의 토큰을 `token_family`(UUID)로 묶고, 이미 폐기된 토큰으로 갱신 요청이 오면 해당 family 전체를 `REUSE_DETECTED`로 일괄 폐기합니다.
-- **로그인 보호**: Redis 기반 실패 카운터로 10회 실패 시 30분 잠금(429). 이메일 존재 여부와 무관하게 동일 동작해 계정 열거 공격을 차단합니다.
+- Access Token: JWT HS256, 30분.
+- Refresh Token: JWT가 아닌 랜덤 문자열(48바이트). DB에는 SHA-256 해시만 저장하고, 원본은 HttpOnly Secure 쿠키로만 전달합니다.
+- 같은 기기의 토큰을 `token_family`로 묶고, 이미 폐기된 토큰으로 재발급 요청이 오면 탈취로 보고 family 전체를 폐기합니다.
+- 로그인 10회 실패 시 30분 잠금(Redis). 이메일 존재 여부와 상관없이 같은 응답을 줘 계정 존재 여부가 드러나지 않게 했습니다.
 
-### 피드 — 커서 페이지네이션 + 인기도 점수
+### 피드 — 커서 페이지네이션
 
-- **size+1 트릭**: count 쿼리 없이 요청 크기+1건을 조회해 `hasNext`를 판별합니다.
-- **이중 커서**: 최신순은 `(createdAt, id)`, 인기순은 `(popularityScore, id)` — 정렬 키별 커서 구조와 partial index(`WHERE deleted_at IS NULL`)를 분리했습니다.
-- **인기도 공식**: `반응수 × 30 + 스크랩수 × 20 + epoch초 / 8640` — 분자를 10배 스케일해 Long 정수로 만들어 커서 동등비교의 부동소수점 오차를 제거했습니다. 재계산은 반응/스크랩 토글 시 동기 `@EventListener`로 전파됩니다.
+- 최신순은 `(createdAt, id)`, 인기순은 `(popularityScore, id)` 커서를 씁니다.
+- `size + 1`건을 조회해 count 쿼리 없이 다음 페이지 여부를 판단합니다.
+- 반응 · 댓글 수를 게시글마다 따로 세던 N+1을 `IN` 배치 쿼리로 바꿔 요청당 쿼리를 **43개 → 4개**, p95를 **345ms → 50ms**로 줄였습니다(k6, 게시글 10만 · 반응 700만 건).
 
-### 팔로우 & 게시글 가시성
+### AI 자동 댓글 — RAG
 
-치료사만 팔로우 대상이 될 수 있고, `FOLLOWERS_ONLY` / `VERIFIED_FOLLOWERS_ONLY` 가시성 게시글은 일반 피드·검색에 절대 노출되지 않으며 팔로잉 피드에서만 보입니다(인스타그램 비공개 계정 모델). PRIVATE 글은 모든 역할이 목록에서 볼 수 있되 USER에게는 미리보기·이미지를 마스킹하고 `accessLocked=true`로 표시합니다.
+1. 게시글 본문을 Gemini 임베딩으로 변환
+2. 지식베이스에서 유사 청크 검색 (top 5)
+3. 유사도가 충분하면 근거를 넣어(RAG), 부족하면 일반 조언으로 댓글 초안 생성
+4. 관리자가 승인하면 AI 계정으로 실제 댓글 등록
 
-### 1:1 메시지
+외부 API 오류는 1분 → 5분 → 30분 간격으로 재시도하고, 기능 on/off는 `feature_flags` 테이블로 재배포 없이 바꿉니다. 지식 문서는 PDF 추출 → 1,000자 청킹(200자 겹침) → 임베딩 순으로 적재합니다.
 
-`deleted_by_sender` / `deleted_by_receiver` 플래그로 **양방향 독립 soft delete**를 구현했습니다 — 한쪽이 삭제해도 상대방 보관함에는 유지되고, 양쪽 모두 삭제 시 `deleted_at`이 세팅되어 배치 정리 대상이 됩니다. 받은함/보낸함/안읽음 각각 조건부 partial index로 삭제 행을 스캔에서 제외하고, `CHECK (sender_id != receiver_id)` DB 제약으로 애플리케이션 검증을 이중화했습니다. 관리자 broadcast는 `broadcast_id`(UUID)로 그룹 추적됩니다.
+### 사용자 행동 분석
+
+조회 · 반응 · 스크랩 · 댓글 · 다운로드를 `user_events`에 쌓고, 이 테이블은 월별 RANGE 파티션으로 나눕니다. 매시간 게시글별 통계를, 매일 치료사 전문성 점수를 집계합니다.
 
 ### 구인공고
 
-마감 상태를 컬럼으로 저장하지 않고 `deriveStatus(today)`로 파생시키며, 상시모집은 `9999-12-31` sentinel 마감일로 표현합니다. OPEN 피드는 `deadline ASC`(마감 임박순), CLOSED 피드는 `deadline DESC`로 **방향이 다른 커서**를 쓰고, 핫패스인 OPEN 피드에만 partial index(`WHERE deleted_at IS NULL AND closed_manually = false`)를 걸었습니다.
-
-### 사용자 행동 분석 — 파티셔닝 + 통계 집계
-
-- **수집**: 조회/반응/스크랩/댓글/다운로드 이벤트를 `AFTER_COMMIT` + `REQUIRES_NEW`로 적재 — 분석 실패가 본 작업에 영향을 주지 않습니다.
-- **파티셔닝**: `user_events`는 월별 RANGE 파티션. 매월 1일 스케줄러가 3개월치 파티션을 선제 생성해 INSERT 유실을 방지합니다.
-- **집계**: 매시 5분에 `post_hourly_stats` 롤업(`COUNT(*) FILTER`로 10종 카운트를 1쿼리에), 매일 00:15에 치료사 전문성 점수를 CTE 체인(log 정규화 → z-score → Laplace smoothing Beta(1,9) → 가중합 → PERCENT_RANK)으로 산출합니다.
-- **멱등성**: 각 구간을 DELETE → INSERT로 완전 재계산하고, `aggregation_progress` 커서를 PESSIMISTIC_WRITE로 잠가 다중 인스턴스 중복 실행을 막습니다.
+마감 여부를 컬럼에 저장하지 않고 마감일로 계산합니다. 상시 모집은 마감일을 `9999-12-31`로 두고, 모집 중 목록은 마감 임박순, 마감 목록은 최근 마감순으로 서로 다른 방향의 커서를 씁니다.
 
 ---
 
-## 기술적 이슈 해결 과정
+## 7. 패키지 구조
 
-### 검색 · AI
+모든 도메인이 같은 계층 구조를 따릅니다.
 
-- **[#1] Elasticsearch 없이 관련도 기반 검색을 구현하는 문제**
-  PostgreSQL `pg_trgm` + GIN 인덱스만으로 검색을 구현하되, 긴 search_text에서 `similarity()` 점수가 무너지는 문제를 `word_similarity()` / `<%` 전환(threshold 0.03→0.1)으로 해결했습니다. 또한 `LOWER()` 함수 래핑이 `gin_trgm_ops` 인덱스를 무효화하는 것을 발견해 소문자 저장 컬럼 + bare LIKE로 인덱스 활용을 보장했습니다.
+```
+src/main/java/com/therapyCommunity_Vol1/backend
+├── {domain}/
+│   ├── controller/      # REST API
+│   ├── service/         # 비즈니스 로직, 트랜잭션 경계
+│   ├── repository/      # Spring Data JPA (해당 도메인 안에서만 사용)
+│   ├── domain/          # 엔티티, enum
+│   ├── dto/             # 요청/응답 DTO (엔티티를 그대로 응답하지 않음)
+│   └── event/           # 도메인 이벤트와 리스너
+│
+├── post/service/search/       # 검색 전략 (5-1)
+│   ├── PostSearchStrategy.java
+│   ├── GinTrigramSearchStrategy.java
+│   ├── PgVectorSearchStrategy.java
+│   ├── SearchResultAssembler.java
+│   ├── EmbeddingService.java
+│   └── EmbeddingBackfillService.java
+├── post/event/                # 인기도 · 임베딩 이벤트 (5-1, 5-2)
+├── follow/service/FollowFacade.java   # (5-2)
+├── notification/              # 알림, SSE, Redis 발행 (5-3)
+│   ├── event/NotificationEventListener.java
+│   ├── event/RedisNotificationPublisher.java
+│   └── sse/SseEmitterRepository.java
+├── message/                   # 1:1 쪽지 (5-5)
+├── application/mypage/        # MyPageFacade
+└── global/
+    ├── config/      # AsyncConfig(스레드풀 5개), RedisConfig, S3Config ...
+    ├── security/    # JWT 필터, SecurityConfig
+    ├── cache/       # 유저 캐시, 로그인 시도 제한, 조회수 중복 방지
+    ├── exception/   # ErrorCode, GlobalExceptionHandler
+    └── logging/     # 검색 접근 로그 (AOP)
 
-- **[#2] HNSW 인덱스를 만들었는데 플래너가 쓰지 않는 문제**
-  `ORDER BY score DESC`(alias 정렬) + WHERE 스코어 필터 조합에서는 pgvector HNSW 인덱스가 타지 않고 Seq Scan이 발생했습니다. `ORDER BY p.content_embedding <=> CAST(:q AS vector)`로 raw 연산자 정렬로 바꾸고 NextPage 서브쿼리를 제거해 Index Scan을 유도, O(N)→O(log N)으로 개선했습니다.
-
-- **[#3] 임베딩 쿼리 캐시가 게시글 본문으로 오염되는 문제**
-  검색어는 반복되지만 게시글 본문은 1회성이라 같은 캐시를 쓰면 LRU가 본문으로 밀려납니다. `embed()`(Caffeine 캐시)와 `embedWithoutCache()`(본문 전용)를 분리해 검색어 캐시 적중률을 지켰습니다.
-
-- **[#4] 3072차원 임베딩은 pgvector 인덱스를 걸 수 없는 문제**
-  Gemini 임베딩(3072차원)은 ivfflat/hnsw의 2000차원 제한을 초과합니다. 지식베이스는 데이터 규모가 작아 sequential scan을 의도적으로 허용하고, 대규모인 게시글 검색은 OpenAI 1536차원 + HNSW로 분리하는 이원화 결정을 내렸습니다.
-
-### 동시성 · 안정성
-
-- **[#5] 스케줄러와 이벤트 리스너가 같은 job을 중복 처리하는 문제**
-  AI 댓글·지식 인제스션은 `AFTER_COMMIT` 즉시 처리와 60초 폴링이 공존합니다. 폴러는 `FOR UPDATE SKIP LOCKED`로 잠긴 행을 건너뛰고, 처리 직전 `PESSIMISTIC_WRITE` 재조회 + 종료상태 재확인으로 중복 실행을 차단했습니다.
-
-- **[#6] 자기호출 시 @Transactional이 무시되는 AOP 함정**
-  `@Scheduled` 메서드가 같은 빈의 `@Transactional` 메서드를 호출하면 프록시를 우회합니다. `@Lazy` self-injection으로 프록시를 경유시키고, 임베딩 실패 마킹은 `EmbeddingFailureRecorder` 별도 빈(`REQUIRES_NEW`)으로 분리했습니다.
-
-- **[#7] 트랜잭션 커밋 이후에만 알림을 전송해야 하는 문제**
-  `@TransactionalEventListener(AFTER_COMMIT)` + `@Async` 전용 스레드풀로 롤백 시 알림 미발송을 보장하면서 요청 스레드를 블로킹하지 않았습니다. 알림 저장 자체는 `REQUIRES_NEW` + `@Retryable`로 일시 장애에 대비했습니다.
-
-- **[#8] SSE 다중 탭 지원과 유실 이벤트 복구**
-  사용자당 emitter 맵을 중첩 ConcurrentHashMap으로 관리해 N개 탭을 동시 지원하고, `Last-Event-ID` 기반 재연결 시 캐시된 이벤트(50건/30분)를 자동 재전송했습니다.
-
-- **[#9] Redis 장애 시 핵심 기능이 차단되는 문제**
-  모든 Redis 연동을 try-catch로 감싸 장애 시 DB 직접 조회/기능 허용으로 graceful degradation 했습니다. 유저 캐시는 TTL jitter(1800+rand(300)초)로 cache avalanche를, null 캐싱(60초)으로 cache penetration을 방지합니다. Lettuce 타임아웃(command 2s, connect 1s)으로 핫패스 무한 대기도 차단했습니다.
-
-- **[#10] Follow 도입으로 발생한 순환 참조 기동 실패**
-  `PostService → VisibilityPolicy → FollowService → ScrapService → PostService` 순환으로 `BeanCurrentlyInCreationException`이 발생했습니다. 이벤트 분리·Repository 직접 참조 대안을 검토한 끝에 **Facade 패턴**을 채택 — unfollow 오케스트레이션만 `FollowFacade`로 분리해 고리를 끊었습니다(ADR-001).
-
-### 성능
-
-- **[#11] 피드 조회 N+1 — 요청당 쿼리 43개**
-  게시글마다 반응/댓글 수를 개별 count하던 것을 `countByPostIdIn` 배치 쿼리 + Map join으로 전환해 **요청당 JDBC statement 43개 → 4개(-90.7%), p95 345ms → 50ms(-85.5%), 처리량 121 → 392 req/s(+223%)** 를 달성했습니다(k6 실측, posts 10만 건 데이터셋).
-
-- **[#12] 커서 페이지네이션의 부동소수점 동등비교 오차**
-  인기도 점수 공식의 분자를 10배 스케일해 Long 정수(`반응수*30 + 스크랩수*20 + epoch/8640`)로 만들어 커서 비교의 완전한 동등성을 보장했습니다.
-
-- **[#13] append-only 이벤트 테이블의 무한 성장**
-  `user_events`를 월별 RANGE 파티셔닝(PK `(id, occurred_at)`)하고 파티션 자동 선제 생성 + 오래된 파티션 DROP으로 보존 관리와 파티션 프루닝을 확보했습니다. 집계는 DELETE→INSERT 멱등 재계산이라 크래시 후 재실행에도 안전합니다.
-
-### 보안
-
-- **[#14] Refresh Token 탈취 시나리오 방어**
-  opaque 토큰의 SHA-256 해시만 DB에 저장하고, `token_family` 단위 rotation으로 폐기된 토큰 재사용을 감지하면 family 전체를 일괄 폐기합니다. 로그인은 Redis rate limit(10회/30분 잠금), 조회수는 `SETNX` 30분 TTL로 세션 없이 중복을 차단합니다.
-
----
-
-## 성능 튜닝
-
-### N+1 제거 실측 (k6, 30 VU × 60s, posts 100k · reactions 7M 데이터셋)
-
-| 지표 | Before | After | 개선 |
-|---|---|---|---|
-| 요청당 JDBC statements | 43 | 4 | -90.7% |
-| p95 응답시간 | 344.95ms | 49.85ms | -85.5% |
-| median 응답시간 | 175.29ms | 22.06ms | -87.4% |
-| 처리량 | 121 req/s | 392 req/s | +223% |
-
-### 커넥션 풀 · 스레드 튜닝 설계 (EC2 t3.small + RDS t3.micro 실측 역산)
-
-임의의 숫자를 정하지 않고 라이브 실측값(피크 ~14 rps, 풀 상태 active 0 / idle 10 / pending 0)에서 역산한 튜닝 설계를 [docs/perf/connection-pool-and-thread-tuning.md](docs/perf/connection-pool-and-thread-tuning.md)에 정리했습니다.
-
-| 항목 | 기본값 → 목표값 | 근거 |
-|---|---|---|
-| Hikari pool | 10 고정 (min=max) | `(2 vCPU × 2) + 1 ≈ 5`의 2배, RDS max_connections 81을 dev/prod가 공유 |
-| Hikari connection-timeout | 30s → 3s | 풀 고갈 시 fail-fast로 장애 격리 |
-| Hikari max-lifetime | 30분 → 29분 | 인프라 idle timeout보다 먼저 갱신해 죽은 커넥션 방지 |
-| Tomcat max threads | 200 → 50 | 스레드 스택 메모리 ~150MB 절감, 피크 ~14rps에 충분 |
-| Lettuce timeout (적용됨) | command 2s / connect 1s | 캐시 핫패스 무한 대기 방지 |
-
-k6 시나리오 4종(feed / search / detail / reaction 토글)과 재현 가능한 시드 스크립트(`setseed(0.42)`, posts 1만 건)는 `docs/perf/`에 있습니다.
-
----
-
-## 테스트
-
-테스트 파일 **82개, 테스트 메서드 496개**를 3계층으로 분리했습니다.
-
-- **통합** (`@SpringBootTest`) — 컨텍스트 로딩, 메시지 동시성, 알림 재시도 등 트랜잭션·동시성이 핵심인 시나리오
-- **슬라이스** (`@DataJpaTest`, MockMvc standalone) — 커서 리포지토리 쿼리, 컨트롤러 검증/직렬화
-- **단위** (Mockito, 순수 Java) — 서비스 로직, 도메인 규칙, 커서 인코딩, 검색 전략
-
-테스트 DB는 H2 PostgreSQL 호환 모드(`MODE=PostgreSQL`)를 사용하고, 외부 API(OpenAI 등)는 자동설정 제외로 격리합니다.
-
-```bash
-./gradlew test
+src/main/resources/db/migration/   # Flyway V1 ~ V52
 ```
 
 ---
 
-## 실행 방법
+## 8. 테스트
+
+테스트 파일 82개, 테스트 메서드 498개를 세 층으로 나눴습니다.
+
+- **통합** (`@SpringBootTest`) — 트랜잭션 · 동시성이 핵심인 시나리오 (쪽지 동시성, 알림 재시도 등)
+- **슬라이스** (`@DataJpaTest`, MockMvc) — 커서 쿼리, 컨트롤러 검증
+- **단위** (Mockito) — 서비스 로직, 도메인 규칙, 검색 전략
+
+테스트 DB는 H2 PostgreSQL 호환 모드를 쓰고, OpenAI 같은 외부 API는 자동 설정에서 제외해 격리합니다. 테스트에서는 `notification.redis-pubsub.enabled=false`로 Redis 없이 돌아갑니다.
 
 ```bash
+# 프로젝트 루트, 로컬 터미널
+./gradlew test
+```
+
+알림은 E2E 스크립트로 실제 SSE 수신까지 확인합니다.
+
+```bash
+# 로컬 터미널 (Docker로 PostgreSQL · Redis 실행 상태)
+bash verify/notification-e2e/run-e2e.sh
+```
+
+---
+
+## 9. 실행 방법
+
+```bash
+# 로컬 터미널, 프로젝트 루트
+
 # 1. 인프라 실행 (PostgreSQL 16 + pgvector, Redis 7)
 cp .env.example .env
 docker compose up -d
@@ -300,17 +553,38 @@ docker compose up -d
 ./gradlew clean build
 ```
 
+- Swagger UI: http://localhost:8080/swagger-ui/index.html
+- 검색 방식 전환: `app.search.strategy=gin`(기본) / `pgvector`
+
 ---
 
-## 배포 & 운영
+## 10. 배포와 운영
 
-### CI/CD — 무중단 배포
+### CI/CD
 
-`main` 푸시 → 스테이징, `deploy` 푸시 → 프로덕션. GitHub Actions가 OIDC로 AWS 자격을 얻어 ECR에 이미지를 푸시하고, SSM Run Command로 EC2에서 배포합니다. 신규 컨테이너를 8081 포트에 먼저 띄워 `/actuator/health` 헬스체크(최대 12회)를 통과한 뒤 8080으로 교체하는 방식으로 다운타임을 제거했습니다. 시크릿은 AWS Secrets Manager / SSM Parameter Store에서 주입됩니다.
+`main` 푸시 → 스테이징, `deploy` 푸시 → 프로덕션.
+GitHub Actions가 OIDC로 AWS 권한을 받아 ECR에 이미지를 올리고, SSM Run Command로 EC2에서 배포합니다. 새 컨테이너를 8081 포트에 먼저 띄워 `/actuator/health`를 통과하면 8080과 교체하는 방식으로 배포 중 끊김을 없앴습니다. 시크릿은 AWS Secrets Manager · SSM Parameter Store에서 주입합니다.
 
-### Observability
+### 모니터링
 
-- **Prometheus**: `/actuator/prometheus` 노출. 커스텀 메트릭 — SSE 활성 사용자/캐시(`sse.*`), 알림 실패 원인별(`notification.failure{cause}`), 스레드풀 포화(`async.executor.caller_runs{executor}`)
-- **Sentry**: 5xx 예외 자동 수집 (환경별 태깅)
-- **검색 접근 로그**: AOP가 검색 요청마다 keyword/결과 수/응답시간/zero-result 여부를 JSON으로 별도 파일에 기록 (일별 롤링 30일) — pgvector 도입 판단의 데이터 근거로 활용
-- **헬스체크**: DB/Redis 인디케이터를 의도적으로 비활성화해, 의존 인프라 장애가 애플리케이션 헬스체크 실패(→ 재시작 루프)로 번지지 않게 했습니다.
+- **Prometheus** (`/actuator/prometheus`) — SSE 연결 수(`sse.*`), 알림 실패 원인(`notification.failure{cause}`), 스레드풀 포화(`async.executor.caller_runs{executor}`), 벡터 검색 점수 분포
+- **Sentry** — 5xx 예외 자동 수집
+- **검색 접근 로그** — 검색어 · 결과 수 · 응답 시간 · 결과 0건 여부 (일별 롤링 30일)
+- **헬스 체크** — DB · Redis 장애가 앱 재시작 반복으로 번지지 않도록 DB/Redis 인디케이터는 헬스 체크에서 뺐습니다.
+
+### Redis 장애 대비
+
+모든 Redis 연동은 실패 시 DB 직접 조회나 기능 허용으로 넘어갑니다. 유저 캐시는 TTL에 무작위 값을 더해(1800 + 0~300초) 한꺼번에 만료되지 않게 하고, 없는 유저는 60초 동안 null로 캐시해 같은 조회가 DB로 몰리지 않게 했습니다.
+
+---
+
+## 11. 문서 안내
+
+| 폴더 | 내용 |
+|---|---|
+| [`docs/아키텍처/`](docs/아키텍처) | 설계 결정(ADR), 컨벤션, 알림 · 팔로우 · 공개 범위 설계, Redis Pub/Sub 전환 |
+| [`docs/검색/`](docs/검색) | 검색 개선 단계별 리포트 (word_similarity 전환, LOWER 제거 등) |
+| [`docs/성능/`](docs/성능) | k6 시나리오 4종, 커넥션 풀 · 스레드 튜닝, 측정 결과 |
+| [`docs/API명세/`](docs/API명세) | API 명세, 피드 · SSE 연동 가이드, OpenAPI |
+| [`docs/학습/`](docs/학습) | 커서 피드, 관련도 검색 트러블슈팅, SSE 멀티 서버 등 학습 노트 |
+| [`docs/운영/`](docs/운영) | 서버 점검 런북, 브랜치 운영 가이드 |
